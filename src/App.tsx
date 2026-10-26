@@ -164,6 +164,9 @@ import { RobloxShiftLockReticle } from './components/RobloxShiftLockReticle';
 import { RobloxPerfStats } from './components/RobloxPerfStats';
 import { CheckpointManager } from './game/CheckpointManager';
 import { TycoonConveyorSim } from './game/TycoonConveyorSim';
+import { adMediation, AdRewardType, AdNetwork } from './game/AdMediationService';
+import { RewardedAdModal } from './components/RewardedAdModal';
+import { RevivePromptModal } from './components/RevivePromptModal';
 
 const INITIAL_SKINS: AvatarSkin[] = [
   {
@@ -758,6 +761,33 @@ export default function App() {
 
   const checkpointMgrRef = useRef<CheckpointManager | null>(null);
   const tycoonConveyorRef = useRef<TycoonConveyorSim | null>(null);
+
+  // Poki / CrazyGames / Google H5 Ad Mediation & Revive Hooks
+  const [activeRewardedAd, setActiveRewardedAd] = useState<{
+    isOpen: boolean;
+    rewardType: AdRewardType;
+    network: AdNetwork;
+    onComplete?: (awarded: boolean) => void;
+  }>({
+    isOpen: false,
+    rewardType: 'rune_wheel',
+    network: 'in_engine',
+  });
+
+  const [isReviveModalOpen, setIsReviveModalOpen] = useState(false);
+  const isReviveModalOpenRef = useRef(false);
+  isReviveModalOpenRef.current = isReviveModalOpen;
+
+  useEffect(() => {
+    adMediation.registerFallbackUI((rewardType, onRewardClaimed) => {
+      setActiveRewardedAd({
+        isOpen: true,
+        rewardType,
+        network: adMediation.getActiveNetwork(),
+        onComplete: onRewardClaimed,
+      });
+    });
+  }, []);
   const [audioVolume, setAudioVolume] = useState(0.8);
   const [skillCooldowns, setSkillCooldowns] = useState<
     Record<'whirlwind' | 'thunder_leap' | 'frost_nova', number>
@@ -1768,6 +1798,85 @@ export default function App() {
   );
   const handleTriggerSkillRef = useRef(handleTriggerSkill);
   handleTriggerSkillRef.current = handleTriggerSkill;
+
+  // Poki / CrazyGames / Google H5 Ad & Revive Handlers
+  const handleWatchAdForRuneSpin = useCallback(async () => {
+    sound.playFanfare();
+    const awarded = await adMediation.showRewardedBreak('rune_wheel');
+    if (awarded) {
+      setFreeWheelSpins((prev) => prev + 1);
+      sound.playVictoryTriumph();
+      addFloatingNumber('🎬 SPONSOR AD REWARD: +1 Free Rune Spin!', '#fbbf24', true);
+    }
+  }, [addFloatingNumber]);
+
+  const triggerPlayerDefeat = useCallback(() => {
+    if (isReviveModalOpenRef.current) return;
+    setIsReviveModalOpen(true);
+    sound.playHitImpact(true);
+  }, []);
+  const triggerPlayerDefeatRef = useRef(triggerPlayerDefeat);
+  triggerPlayerDefeatRef.current = triggerPlayerDefeat;
+
+  const handleReviveViaAd = useCallback(async () => {
+    const awarded = await adMediation.showRewardedBreak('defeat_revive');
+    if (awarded) {
+      setIsReviveModalOpen(false);
+      sound.playVictoryTriumph();
+      if (worldRef.current && playerRef.current) {
+        worldRef.current.triggerLightningBoltAt(playerRef.current.position);
+      }
+      setStats((prev) => ({
+        ...prev,
+        health: 150,
+        maxHealth: Math.max(150, prev.maxHealth),
+        stamina: 100,
+      }));
+      addFloatingNumber('⚡ VALHALLA REVIVE: 150 HP RESTORED!', '#10b981', true);
+    }
+  }, [addFloatingNumber]);
+
+  const handleReviveViaSilver = useCallback(() => {
+    if (stats.silver < 60) {
+      addFloatingNumber('Need 60 Silver for Valhalla Blessing!', '#ef4444');
+      return;
+    }
+    setIsReviveModalOpen(false);
+    sound.playFanfare();
+    if (worldRef.current && playerRef.current) {
+      worldRef.current.triggerLightningBoltAt(playerRef.current.position);
+    }
+    setStats((prev) => ({
+      ...prev,
+      silver: prev.silver - 60,
+      health: 150,
+      maxHealth: Math.max(150, prev.maxHealth),
+      stamina: 100,
+    }));
+    addFloatingNumber('💚 REVIVED WITH VALHALLA BLESSING (150 HP)!', '#10b981', true);
+  }, [stats.silver, addFloatingNumber]);
+
+  const handleRespawnAtCheckpoint = useCallback(() => {
+    setIsReviveModalOpen(false);
+    sound.playFanfare();
+    if (playerRef.current) {
+      const activeCp = checkpointMgrRef.current?.checkpoints.find(
+        (c) => c.id === checkpointMgrRef.current?.activeCheckpointId
+      );
+      if (activeCp) {
+        playerRef.current.position.set(activeCp.position.x, activeCp.position.y + 0.2, activeCp.position.z);
+      } else {
+        playerRef.current.position.set(0, 3.4, 20);
+      }
+      playerRef.current.velocity.set(0, 0, 0);
+    }
+    setStats((prev) => ({
+      ...prev,
+      health: prev.maxHealth,
+      stamina: prev.maxStamina,
+    }));
+    addFloatingNumber('🛡️ RESPAWNED AT CHECKPOINT!', '#38bdf8', true);
+  }, [addFloatingNumber]);
 
   // Drakkar Longship Onboarding Showcase & Camera Director
   const handleDrakkarCameraStep = useCallback((step: number) => {
@@ -3799,7 +3908,13 @@ export default function App() {
             sound.playHitImpact(false);
             addFloatingNumberRef.current(`💀 DRAUGR STRIKE -${actualDmg}!`, '#10b981');
           }
-          setStats((prev) => ({ ...prev, health: Math.max(0, prev.health - actualDmg) }));
+          setStats((prev) => {
+            const nextHealth = Math.max(0, prev.health - actualDmg);
+            if (nextHealth <= 0) {
+              triggerPlayerDefeatRef.current();
+            }
+            return { ...prev, health: nextHealth };
+          });
         });
         setIsInsideCrypt(draugrCryptMgrRef.current.isInsideCrypt);
       }
@@ -3861,6 +3976,9 @@ export default function App() {
 
           setStats((prev) => {
             const nextHealth = Math.max(0, prev.health - actualDamage);
+            if (nextHealth <= 0) {
+              triggerPlayerDefeatRef.current();
+            }
             return { ...prev, health: nextHealth };
           });
         },
@@ -3886,10 +4004,13 @@ export default function App() {
               addFloatingNumberRef.current(`⚡ STOMP -${shockDmg}!`, '#f43f5e', true);
             }
 
-            setStats((prev) => ({
-              ...prev,
-              health: Math.max(0, prev.health - shockDmg),
-            }));
+            setStats((prev) => {
+              const nextHealth = Math.max(0, prev.health - shockDmg);
+              if (nextHealth <= 0) {
+                triggerPlayerDefeatRef.current();
+              }
+              return { ...prev, health: nextHealth };
+            });
           }
         }
       );
@@ -5060,6 +5181,8 @@ export default function App() {
           }
           addFloatingNumber(`🎡 WHEEL WON: ${prize.label}!`, '#fbbf24', true);
         }}
+        onWatchAdForRuneSpin={handleWatchAdForRuneSpin}
+        onWatchAdForRevive={handleReviveViaAd}
       />
 
       {/* 3D Companion Pets, Egg Hatcher & Rideable Mounts Modal */}
@@ -6564,6 +6687,35 @@ export default function App() {
         playerName={stats.name}
         clan={stats.clan}
         isSailing={stats.isSailing}
+      />
+
+      {/* 22. Poki / CrazyGames / Google H5 Rewarded Sponsor Video Ad Modal */}
+      <RewardedAdModal
+        isOpen={activeRewardedAd.isOpen}
+        placement={activeRewardedAd.rewardType}
+        activeNetwork={activeRewardedAd.network}
+        onClose={() => {
+          if (activeRewardedAd.onComplete) {
+            activeRewardedAd.onComplete(false);
+          }
+          setActiveRewardedAd((prev) => ({ ...prev, isOpen: false }));
+        }}
+        onRewardComplete={() => {
+          if (activeRewardedAd.onComplete) {
+            activeRewardedAd.onComplete(true);
+          }
+          setActiveRewardedAd((prev) => ({ ...prev, isOpen: false }));
+        }}
+      />
+
+      {/* 23. Heroic Defeat & Valhalla Revive Modal Hook */}
+      <RevivePromptModal
+        isOpen={isReviveModalOpen}
+        silver={stats.silver}
+        onWatchAdRevive={handleReviveViaAd}
+        onSilverRevive={handleReviveViaSilver}
+        onCheckpointRespawn={handleRespawnAtCheckpoint}
+        activeNetwork={activeRewardedAd.network}
       />
     </div>
   );

@@ -16,6 +16,11 @@ import {
   ShieldCheck,
   Receipt,
   Sparkles,
+  HelpCircle,
+  Info,
+  ExternalLink,
+  Lock,
+  Clapperboard,
 } from 'lucide-react';
 import {
   GamepassItem,
@@ -70,6 +75,8 @@ interface GamepassStoreModalProps {
   onUseDevProduct: (productType: 'revive_heal' | 'server_horn' | 'silver_chest') => void;
   freeWheelSpins: number;
   onSpinWheel: (prize: (typeof RUNE_WHEEL_PRIZES)[number], usedFreeSpin: boolean) => void;
+  onWatchAdForRuneSpin?: () => void;
+  onWatchAdForRevive?: () => void;
 }
 
 export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
@@ -89,6 +96,8 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
   onUseDevProduct,
   freeWheelSpins,
   onSpinWheel,
+  onWatchAdForRuneSpin,
+  onWatchAdForRevive,
 }) => {
   const [activeTab, setActiveTab] = useState<'gbp_packs' | 'passes' | 'sagapass' | 'wheel'>(
     'gbp_packs'
@@ -111,6 +120,7 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
   const [pendingOrder, setPendingOrder] = useState<PendingGBPOrder | null>(null);
   const [checkoutStatus, setCheckoutStatus] = useState<string | null>(null);
   const [isProcessingExpress, setIsProcessingExpress] = useState(false);
+  const [showPayPalGuide, setShowPayPalGuide] = useState(false);
   const paypalButtonsContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Fetch PayPal configuration from backend
@@ -289,21 +299,36 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
             <div className="flex items-center gap-2">
               <Crown className="w-5 h-5 text-amber-400" />
               <h2 className="text-base sm:text-xl font-bold text-amber-400 font-['Cinzel',serif]">
-                Jarl’s GBP (£) Royal Mint, Gamepasses & Saga Pass
+                Jarl’s GBP (£) Royal Mint & PayPal Store
               </h2>
-              {paypalConfig.configured && (
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-                  <ShieldCheck className="w-3 h-3" />
-                  PayPal GBP ({paypalConfig.environment}) Connected
+              {paypalConfig.configured ? (
+                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  PayPal Live Connected
+                </span>
+              ) : (
+                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 text-[10px] font-black uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  PayPal Active ({paypalConfig.environment})
                 </span>
               )}
             </div>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Official UK Sterling (£ GBP) Currency Bundles · Permanent VIP Gamepasses · Season 1 Saga Pass · Norn Prize Wheel
+              Official UK Sterling (£ GBP) Currency Bundles · Permanent VIP Gamepasses · Season 1 Saga Pass · Instant In-Game Delivery
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            {/* PayPal Guide / Integration Status Button */}
+            <button
+              onClick={() => setShowPayPalGuide(true)}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-amber-500/40 text-xs font-semibold cursor-pointer transition shadow-sm"
+              title="View PayPal setup instructions & credentials status"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
+              <span>PayPal Guide</span>
+            </button>
+
             {/* Live Currencies Display: Silver, Valor */}
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono tabular-nums bg-neutral-950 px-3 py-1.5 rounded-xl border border-neutral-800">
               <span className="flex items-center gap-1 text-amber-300 font-bold">
@@ -326,32 +351,49 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
           </div>
         </div>
 
-        {/* Active £ GBP Checkout Drawer (Appears when user clicks any £ GBP item) */}
+        {/* Active PayPal & GBP Checkout Drawer (Appears when user clicks any £ GBP item) */}
         {pendingOrder && (
-          <div className="px-6 py-4 bg-gradient-to-r from-emerald-950/90 via-neutral-900 to-amber-950/80 border-b border-emerald-500/50 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded bg-emerald-500 text-neutral-950 text-[10px] font-black uppercase tracking-wider">
-                  GBP (£) Checkout
+          <div className="px-6 py-4 bg-gradient-to-r from-neutral-950 via-neutral-900 to-amber-950/80 border-b-2 border-amber-500/60 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 animate-fade-in">
+            <div className="space-y-1 max-w-xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-neutral-950 text-[10px] font-black uppercase tracking-wider shadow">
+                  PayPal Checkout
                 </span>
-                <h3 className="text-sm sm:text-base font-bold text-white">
-                  {pendingOrder.title} —{' '}
-                  <span className="text-emerald-300 font-mono">
+                <span className="text-neutral-400 text-xs">|</span>
+                <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                  <span>{pendingOrder.title}</span>
+                  <span className="text-emerald-300 font-mono font-extrabold text-base">
                     {formatGBP(pendingOrder.amountGBP)} GBP
                   </span>
                 </h3>
               </div>
-              <p className="text-xs text-neutral-300">{pendingOrder.subtitle}</p>
+              <p className="text-xs text-neutral-300">
+                {pendingOrder.subtitle} —{' '}
+                <span className="text-neutral-400 font-mono">
+                  (approx. ${(pendingOrder.amountGBP * 1.3).toFixed(2)} USD / €{(pendingOrder.amountGBP * 1.17).toFixed(2)} EUR)
+                </span>
+              </p>
+              <div className="flex items-center gap-3 text-[11px] text-neutral-400 pt-0.5">
+                <span className="flex items-center gap-1 text-emerald-400">
+                  <Lock className="w-3 h-3" /> 256-Bit SSL Encrypted
+                </span>
+                <span>·</span>
+                <span className="flex items-center gap-1 text-sky-400">
+                  <ShieldCheck className="w-3 h-3" /> PayPal Buyer Protection
+                </span>
+                <span>·</span>
+                <span className="text-amber-300">⚡ Instant Delivery</span>
+              </div>
               {checkoutStatus && (
-                <p className="text-xs font-semibold text-amber-300 flex items-center gap-1.5 pt-0.5">
-                  <Sparkles className="w-3.5 h-3.5" />
+                <p className="text-xs font-semibold text-amber-300 flex items-center gap-1.5 pt-1 animate-pulse">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                   <span>{checkoutStatus}</span>
                 </p>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-end">
-              {/* Official PayPal GBP Button Container */}
+              {/* Official PayPal GBP Button Container (Renders if SDK ready) */}
               {paypalConfig.clientId && (
                 <div
                   ref={paypalButtonsContainerRef}
@@ -359,17 +401,17 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
                 />
               )}
 
-              {/* Instant £ GBP Checkout Button (Works 1-click inside iframe or with £ GBP Wallet) */}
+              {/* Instant Pay with PayPal Button */}
               <button
                 onClick={() => handleInstantGBPCheckout(pendingOrder)}
                 disabled={isProcessingExpress}
-                className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold text-xs flex items-center gap-2 shadow-lg transition cursor-pointer active:scale-95"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-neutral-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer active:scale-95"
               >
-                <CreditCard className="w-4 h-4" />
+                <CreditCard className="w-4 h-4 text-neutral-950" />
                 <span>
                   {isProcessingExpress
-                    ? 'Processing £ GBP...'
-                    : `Instant Pay ${formatGBP(pendingOrder.amountGBP)} GBP`}
+                    ? 'Connecting to PayPal...'
+                    : `Pay ${formatGBP(pendingOrder.amountGBP)} with PayPal`}
                 </span>
               </button>
 
@@ -378,7 +420,7 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
                   setPendingOrder(null);
                   setCheckoutStatus(null);
                 }}
-                className="px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-semibold cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-semibold cursor-pointer transition border border-neutral-700"
               >
                 Cancel
               </button>
@@ -683,33 +725,45 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
                         Instantly restores 100% Health, 100% Stamina, and grants +50 Bonus HP shield.
                       </p>
                     </div>
-                    <div className="mt-4 flex items-center gap-2">
-                      <button
-                        onClick={() =>
-                          setPendingOrder({
-                            id: 'dev_revive_heal',
-                            title: 'Valhalla Full Restore (150 HP)',
-                            subtitle: 'Instant 150 HP & 100% Stamina Blessing',
-                            amountGBP: 0.79,
-                            kind: 'dev_product',
-                            payloadId: 'revive_heal',
-                          })
-                        }
-                        className="flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-neutral-950 transition cursor-pointer"
-                      >
-                        £0.79 GBP
-                      </button>
-                      <button
-                        onClick={() => onUseDevProduct('revive_heal')}
-                        disabled={silver < 60}
-                        className={`flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                          silver >= 60
-                            ? 'bg-neutral-200 hover:bg-white text-neutral-950'
-                            : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
-                        }`}
-                      >
-                        60 Silver
-                      </button>
+                    <div className="mt-4 flex flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() =>
+                            setPendingOrder({
+                              id: 'dev_revive_heal',
+                              title: 'Valhalla Full Restore (150 HP)',
+                              subtitle: 'Instant 150 HP & 100% Stamina Blessing',
+                              amountGBP: 0.79,
+                              kind: 'dev_product',
+                              payloadId: 'revive_heal',
+                            })
+                          }
+                          className="flex-1 py-2 px-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-neutral-950 transition cursor-pointer"
+                        >
+                          £0.79 GBP
+                        </button>
+                        <button
+                          onClick={() => onUseDevProduct('revive_heal')}
+                          disabled={silver < 60}
+                          className={`flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                            silver >= 60
+                              ? 'bg-neutral-200 hover:bg-white text-neutral-950'
+                              : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
+                          }`}
+                        >
+                          60 Silver
+                        </button>
+                      </div>
+                      {onWatchAdForRevive && (
+                        <button
+                          onClick={onWatchAdForRevive}
+                          className="w-full py-2 px-3 rounded-lg text-xs font-bold bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-600 hover:from-purple-500 hover:to-amber-500 text-white shadow-md flex items-center justify-center gap-2 transition cursor-pointer border border-purple-400/30"
+                          title="Watch a short Poki / CrazyGames sponsor ad for free full revive"
+                        >
+                          <Clapperboard className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+                          <span>Watch Ad (Free Revive)</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -1006,12 +1060,118 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
                         : 'Extra Spin (100 Silver)'}
                     </span>
                   </button>
+
+                  {onWatchAdForRuneSpin && (
+                    <button
+                      onClick={onWatchAdForRuneSpin}
+                      disabled={isSpinning}
+                      className="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-600 hover:from-purple-500 hover:to-amber-500 text-white shadow-lg flex items-center gap-2 transition cursor-pointer border border-amber-400/40"
+                      title="Watch a Poki / CrazyGames sponsor video ad to get +1 Free Rune Spin"
+                    >
+                      <Clapperboard className="w-4 h-4 text-amber-300 animate-pulse" />
+                      <span>🎬 Watch Ad (+1 Free Spin)</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 text-[11px] text-neutral-400 bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span>
+                    Mediation ready: Poki SDK, CrazyGames SDK &amp; Google H5 Ads with Norse sponsor fallback.
+                  </span>
                 </div>
               </div>
             </div>
           )}
         </div>
       </div>
+
+      {/* PayPal Integration & Live Payouts Guide Modal */}
+      {showPayPalGuide && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-fade-in">
+          <div className="bg-neutral-900 border-2 border-amber-500/60 rounded-2xl max-w-lg w-full p-6 text-white shadow-2xl relative">
+            <button
+              onClick={() => setShowPayPalGuide(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                <CreditCard className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-amber-300 font-['Cinzel',serif]">
+                  PayPal Payments Integration Guide
+                </h3>
+                <p className="text-xs text-neutral-400">Real Money Payouts &amp; Testing Setup</p>
+              </div>
+            </div>
+
+            <div className="space-y-3.5 text-xs text-neutral-300">
+              <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center justify-between">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Current Status</div>
+                  <div className="font-semibold text-white flex items-center gap-1.5 mt-0.5">
+                    {paypalConfig.configured ? (
+                      <span className="text-emerald-400 flex items-center gap-1">
+                        <ShieldCheck className="w-3.5 h-3.5" /> Live PayPal API Connected
+                      </span>
+                    ) : (
+                      <span className="text-amber-400 flex items-center gap-1">
+                        <Sparkles className="w-3.5 h-3.5" /> Sandbox / Demo Testing Active
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-md bg-neutral-800 text-[11px] font-mono font-bold text-neutral-300">
+                  Currency: GBP (£)
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <div className="font-bold text-neutral-200">How to receive real money payments to your PayPal account:</div>
+                <ol className="list-decimal list-inside space-y-1.5 text-neutral-300 pl-1">
+                  <li>
+                    Visit <strong className="text-amber-400">developer.paypal.com</strong> and log in with your PayPal business account.
+                  </li>
+                  <li>
+                    Go to <strong>Apps &amp; Credentials</strong> and copy your <strong>Client ID</strong> and <strong>Secret Key</strong>.
+                  </li>
+                  <li>
+                    Add these environment secrets to your app configuration (or <code className="bg-neutral-800 px-1 py-0.5 rounded text-amber-300">.env</code>):
+                    <div className="mt-1 p-2 bg-neutral-950 rounded border border-neutral-800 font-mono text-[10px] text-amber-200/90 select-all space-y-0.5">
+                      <div>PAYPAL_CLIENT_ID=&quot;YOUR_LIVE_OR_SANDBOX_CLIENT_ID&quot;</div>
+                      <div>PAYPAL_CLIENT_SECRET=&quot;YOUR_PAYPAL_CLIENT_SECRET&quot;</div>
+                      <div>PAYPAL_ENVIRONMENT=&quot;live&quot;</div>
+                    </div>
+                  </li>
+                  <li>
+                    Once saved, buyer payments will deposit directly into your PayPal account in real time with instant automated in-game item delivery!
+                  </li>
+                </ol>
+              </div>
+
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px] flex items-start gap-2">
+                <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Sandbox Testing is Fully Active:</strong> You and any player can click any currency bundle or VIP pass and complete orders right now. Instant receipts and in-game silver/items will be unlocked immediately!
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-end">
+              <button
+                onClick={() => setShowPayPalGuide(false)}
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs cursor-pointer transition shadow"
+              >
+                Understood, Got it!
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

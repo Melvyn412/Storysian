@@ -37,6 +37,7 @@ import {
   Moon,
   Music,
   Share2,
+  CreditCard,
 } from 'lucide-react';
 import { WeatherCondition } from '../types';
 import { sound } from '../audio/soundEngine';
@@ -388,19 +389,19 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
             </button>
           )}
 
-          {/* VIP Passes, GBP Store, Saga Pass & Rune Wheel Button (Desktop & Tablet) */}
+          {/* VIP Passes, PayPal £ Store, Saga Pass & Rune Wheel Button (Desktop & Tablet) */}
           {onToggleGamepasses && (
             <button
               onClick={onToggleGamepasses}
-              className={`hidden md:flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded transition text-xs font-bold shrink-0 cursor-pointer ${
+              className={`hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded transition text-xs font-bold shrink-0 cursor-pointer ${
                 showGamepasses
-                  ? 'bg-emerald-500 text-neutral-950 shadow-md'
-                  : 'bg-neutral-800 hover:bg-neutral-700 text-emerald-300 border border-emerald-500/50'
+                  ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-neutral-950 shadow-md ring-1 ring-amber-300'
+                  : 'bg-gradient-to-r from-amber-950/90 to-yellow-950/80 hover:from-amber-900 hover:to-yellow-900 text-amber-300 border border-amber-500/60 shadow-sm'
               }`}
-              title="VIP Gamepasses, Saga Pass & Daily Rune Wheel"
+              title="PayPal £ Royal Mint, VIP Gamepasses, Saga Pass & Daily Prize Wheel"
             >
-              <Crown className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden lg:inline">VIP & Passes</span>
+              <CreditCard className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="font-extrabold tracking-wide">PayPal £ Store</span>
             </button>
           )}
 
@@ -909,10 +910,10 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
                   onToggleGamepasses();
                   setShowMobileMenu(false);
                 }}
-                className="flex items-center gap-2 p-2 bg-neutral-900/90 hover:bg-neutral-800 rounded-xl border border-neutral-800 text-left text-xs font-medium"
+                className="flex items-center gap-2 p-2 bg-gradient-to-r from-amber-950/80 to-yellow-950/80 hover:bg-neutral-800 rounded-xl border border-amber-500/50 text-left text-xs font-bold text-amber-200 cursor-pointer"
               >
-                <Crown className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>VIP Passes</span>
+                <CreditCard className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>PayPal £ Royal Mint & Passes</span>
               </button>
             )}
 
