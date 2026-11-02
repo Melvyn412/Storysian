@@ -100,13 +100,22 @@ export const ScreenshotsGalleryModal: React.FC<ScreenshotsGalleryModalProps> = (
 
           <div className="flex items-center gap-2">
             <a
+              href="/viking-realm-crazygames.zip"
+              download="viking-realm-crazygames.zip"
+              className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center gap-1.5 transition shadow"
+              title="Download packaged game ZIP for CrazyGames (or extract and drag folder)"
+            >
+              <span>⚡</span>
+              CrazyGames ZIP
+            </a>
+            <a
               href="/viking-realm-itchio.zip"
               download="viking-realm-itchio.zip"
               className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 transition shadow"
               title="Download packaged game ZIP ready to upload to itch.io"
             >
               <span>🎮</span>
-              Itch.io Game ZIP
+              Itch.io ZIP
             </a>
             <button
               onClick={handleDownloadAll}

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CrewStation } from '../types';
 import { sound } from '../audio/soundEngine';
+import { crazyGamesService } from '../game/CrazyGamesService';
 
 interface FriendRallyModalProps {
   isOpen: boolean;
@@ -41,15 +42,27 @@ export const FriendRallyModal: React.FC<FriendRallyModalProps> = ({
 
   const discordText = `⚔️ **JOIN MY VIKING CREW IN VIKING REALM!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${rallyUrl}`;
 
+  const getShareLink = () => {
+    const cgLink = crazyGamesService.getInviteLink({
+      chieftain: playerName,
+      clan,
+      station: stationPreference,
+    });
+    return cgLink || rallyUrl;
+  };
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(rallyUrl);
+    const link = getShareLink();
+    navigator.clipboard.writeText(link);
     sound.playButtonClick();
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleCopyDiscord = () => {
-    navigator.clipboard.writeText(discordText);
+    const link = getShareLink();
+    const customDiscordText = `⚔️ **JOIN MY VIKING CREW IN VIKING REALM!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${link}`;
+    navigator.clipboard.writeText(customDiscordText);
     sound.playButtonClick();
     setCopiedDiscord(true);
     setTimeout(() => setCopiedDiscord(false), 2000);

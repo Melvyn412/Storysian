@@ -9,7 +9,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = 3000;
 
 function getPayPalBaseUrls(): string[] {
   const env = (process.env.PAYPAL_ENVIRONMENT || 'sandbox').toLowerCase().trim();
@@ -341,6 +341,57 @@ async function startServer() {
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     const sitemapPath = path.resolve(__dirname, 'public', 'sitemap.xml');
     res.sendFile(sitemapPath);
+  });
+
+  // Forced File Download Endpoints (Forces browser to prompt Save/Download dialog)
+  app.get('/download/trailer-mp4', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'trailer', 'viking_realm_official_trailer.mp4');
+    res.download(file, 'viking_realm_official_trailer.mp4');
+  });
+
+  app.get('/download/trailer-720p', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'trailer', 'viking_realm_trailer_720p.mp4');
+    res.download(file, 'viking_realm_trailer_720p.mp4');
+  });
+
+  app.get('/download/trailer-mov', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'trailer', 'viking_realm_official_trailer.mov');
+    res.download(file, 'viking_realm_official_trailer.mov');
+  });
+
+  app.get('/download/crazygames-zip', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'viking-realm-crazygames.zip');
+    res.download(file, 'viking-realm-crazygames.zip');
+  });
+
+  app.get('/download/preview-landscape', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'crazygames', 'crazygames_preview_landscape_16_9.mp4');
+    res.download(file, 'crazygames_preview_landscape_16_9.mp4');
+  });
+
+  app.get('/download/preview-landscape-18s', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'crazygames', 'crazygames_landscape_1080p_18s.mp4');
+    res.download(file, 'crazygames_landscape_1080p_18s.mp4');
+  });
+
+  app.get('/download/preview-portrait', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'crazygames', 'crazygames_preview_portrait_2_3.mp4');
+    res.download(file, 'crazygames_preview_portrait_2_3.mp4');
+  });
+
+  app.get('/download/preview-portrait-1080p', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'crazygames', 'crazygames_preview_portrait_1080x1620.mp4');
+    res.download(file, 'crazygames_preview_portrait_1080x1620.mp4');
+  });
+
+  app.get('/download/preview-square', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'crazygames', 'crazygames_preview_square_1_1.mp4');
+    res.download(file, 'crazygames_preview_square_1_1.mp4');
+  });
+
+  app.get('/download/media-pack', (_req, res) => {
+    const file = path.resolve(__dirname, 'public', 'crazygames_media_pack.zip');
+    res.download(file, 'crazygames_media_pack.zip');
   });
 
   // 1. Public PayPal & GBP Treasury Configuration Endpoint (Never exposes PAYPAL_CLIENT_SECRET)

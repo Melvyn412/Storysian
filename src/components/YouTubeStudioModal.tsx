@@ -112,8 +112,12 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
       // 60fps canvas stream
       const stream = canvasElement.captureStream(60);
 
-      // Select mime type
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+      // Select mime type: prioritize MP4 (H.264) for maximum compatibility with CrazyGames, YouTube & Apple
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+        ? 'video/mp4;codecs=avc1'
+        : MediaRecorder.isTypeSupported('video/mp4')
+        ? 'video/mp4'
+        : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
         ? 'video/webm;codecs=vp9'
         : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
         ? 'video/webm;codecs=vp8'
@@ -132,7 +136,8 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
       };
 
       recorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+        const recordedMime = recorder.mimeType || 'video/mp4';
+        const blob = new Blob(recordedChunksRef.current, { type: recordedMime });
         const url = URL.createObjectURL(blob);
         setRecordedVideoUrl(url);
         setRecordedVideoSize(blob.size);
@@ -343,7 +348,53 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
                 )}
               </div>
 
-              {/* Ready Video Download Card */}
+              {/* Official Pre-Rendered HD Trailer Card */}
+              <div className="bg-gradient-to-r from-amber-950/40 via-neutral-900/60 to-neutral-900/80 border border-amber-500/40 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0">
+                    <Video className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-bold text-white">Official 1080p Cinematic Trailer Ready</h4>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500 text-neutral-950 uppercase">CrazyGames & YouTube Ready</span>
+                    </div>
+                    <p className="text-xs text-neutral-400 mt-0.5">
+                      1920×1080 H.264 60fps · 20s Cinematic Cut with Norse audio · Universal Portal format
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0 w-full md:w-auto">
+                  <a
+                    href="/trailer/viking_realm_official_trailer.mp4"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold flex items-center gap-1.5 transition"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Watch
+                  </a>
+                  <a
+                    href="/trailer/viking_realm_official_trailer.mp4"
+                    download="viking_realm_official_trailer.mp4"
+                    className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold flex items-center gap-1.5 transition shadow"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download Trailer (.MP4)
+                  </a>
+                  <a
+                    href="/trailer/viking_realm_official_trailer.mov"
+                    download="viking_realm_official_trailer.mov"
+                    className="px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-amber-500/30 text-xs font-semibold flex items-center gap-1.5 transition"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download (.MOV)
+                  </a>
+                </div>
+              </div>
+
+              {/* Live Captured Recording Download Card */}
               {recordedVideoUrl && (
                 <div className="bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -351,15 +402,15 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
                       <Check className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Trailer Video Captured &amp; Ready!</h4>
+                      <h4 className="text-sm font-bold text-white">Live Trailer Captured &amp; Ready!</h4>
                       <p className="text-xs text-neutral-400">
-                        Resolution: 1080p 60fps WebM · Size: {(recordedVideoSize / (1024 * 1024)).toFixed(1)} MB ·
-                        Ready for YouTube Upload
+                        Resolution: 1080p 60fps · Size: {(recordedVideoSize / (1024 * 1024)).toFixed(1)} MB ·
+                        Ready for CrazyGames & YouTube Upload
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <a
                       href={recordedVideoUrl}
                       target="_blank"
@@ -371,11 +422,19 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
                     </a>
                     <a
                       href={recordedVideoUrl}
-                      download="viking_realm_official_trailer.webm"
+                      download="viking_realm_official_trailer.mp4"
                       className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-neutral-950 text-xs font-bold flex items-center gap-1.5 transition shadow"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      Download Video File (.webm)
+                      Download (.MP4)
+                    </a>
+                    <a
+                      href={recordedVideoUrl}
+                      download="viking_realm_official_trailer.mov"
+                      className="px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold flex items-center gap-1.5 transition border border-neutral-700"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download (.MOV)
                     </a>
                   </div>
                 </div>
@@ -433,14 +492,24 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
                   )}
 
                   {recordedVideoUrl && (
-                    <a
-                      href={recordedVideoUrl}
-                      download="viking_realm_gameplay_clip.webm"
-                      className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow"
-                    >
-                      <Download className="w-4 h-4" />
-                      Download Gameplay Video ({(recordedVideoSize / (1024 * 1024)).toFixed(1)} MB)
-                    </a>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={recordedVideoUrl}
+                        download="viking_realm_gameplay_clip.mp4"
+                        className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow"
+                      >
+                        <Download className="w-4 h-4" />
+                        Download MP4 ({(recordedVideoSize / (1024 * 1024)).toFixed(1)} MB)
+                      </a>
+                      <a
+                        href={recordedVideoUrl}
+                        download="viking_realm_gameplay_clip.mov"
+                        className="px-3 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 font-semibold text-xs sm:text-sm flex items-center gap-2 transition"
+                      >
+                        <Download className="w-4 h-4" />
+                        Download MOV
+                      </a>
+                    </div>
                   )}
                 </div>
               </div>

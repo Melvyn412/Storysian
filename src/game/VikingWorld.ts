@@ -143,6 +143,11 @@ export class VikingWorld {
   public mistParticles: THREE.Points | null = null;
   public rainParticles: THREE.Points | null = null;
   public seaSprayParticles: THREE.Points | null = null;
+
+  // Next-Gen Atmosphere: Volumetric God Rays, Northern Lights (Aurora Borealis) & Ship Wake
+  public godRaysGroup: THREE.Group | null = null;
+  public auroraMesh: THREE.Mesh | null = null;
+  public shipWakeGroup: THREE.Group | null = null;
   private snowVelocities: Float32Array | null = null;
   private mistVelocities: Float32Array | null = null;
   private rainVelocities: Float32Array | null = null;
@@ -244,6 +249,7 @@ export class VikingWorld {
     this.buildMistParticles();
     this.buildRainParticles();
     this.buildSeaSprayParticles();
+    this.buildAtmosphericVisualEffects();
 
     // Initialize 6-Ship Viking Invasion Armada with 24 NPC Shield-Brothers
     this.fleetManager = new VikingFleetManager(
@@ -3031,15 +3037,71 @@ export class VikingWorld {
   }
 
   /**
-   * Calculate precise 3D water surface elevation at any world (X, Z) coordinate
+   * Build Next-Gen Atmospheric Effects: Volumetric Sun Shafts (God Rays), Aurora Borealis, and Ship Wake
+   */
+  public buildAtmosphericVisualEffects() {
+    // 1. Volumetric God Rays streaming through Katfjord mountain peaks
+    this.godRaysGroup = new THREE.Group();
+    const rayMat = new THREE.MeshBasicMaterial({
+      color: 0xfff3c4,
+      transparent: true,
+      opacity: 0.12,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+
+    for (let i = 0; i < 5; i++) {
+      const coneGeo = new THREE.CylinderGeometry(0.8, 22 + i * 4, 180, 16, 1, true);
+      const cone = new THREE.Mesh(coneGeo, rayMat);
+      cone.position.set(30 + (i - 2) * 32, 70, 75 + i * 16);
+      cone.rotation.z = 0.32 + (i - 2) * 0.04;
+      cone.rotation.x = -0.22;
+      this.godRaysGroup.add(cone);
+    }
+    this.scene.add(this.godRaysGroup);
+
+    // 2. Aurora Borealis Ribbon across the northern sky
+    const auroraGeo = new THREE.PlaneGeometry(420, 50, 48, 8);
+    const auroraMat = new THREE.MeshBasicMaterial({
+      color: 0x34d399,
+      transparent: true,
+      opacity: 0.38,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    this.auroraMesh = new THREE.Mesh(auroraGeo, auroraMat);
+    this.auroraMesh.position.set(0, 115, -200);
+    this.auroraMesh.rotation.x = Math.PI * 0.14;
+    this.scene.add(this.auroraMesh);
+
+    // 3. Dynamic Ship Wake Group for foaming trail
+    this.shipWakeGroup = new THREE.Group();
+    const wakeGeo = new THREE.PlaneGeometry(14, 40, 12, 24);
+    const wakeMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.45,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const wakeMesh = new THREE.Mesh(wakeGeo, wakeMat);
+    wakeMesh.rotation.x = -Math.PI / 2;
+    wakeMesh.position.set(0, -1.74, -18);
+    this.shipWakeGroup.add(wakeMesh);
+    this.scene.add(this.shipWakeGroup);
+  }
+
+  /**
+   * Calculate precise 3D water surface elevation at any world (X, Z) coordinate using Gerstner wave formulation
    */
   public getWaterHeight(worldX: number, worldZ: number, customTime?: number): number {
     const t = customTime ?? this.clock.getElapsedTime();
     const baseWaterY = -1.8;
 
     // Harbor Basin Protection: Inner Katfjord harbor (Z < 105) is sheltered by natural fjord cliffs
-    // Inside the harbor near the wooden docks (Z <= 102), water has gentle calm mooring ripples (0.02)
-    // Open ocean waves ramp up smoothly past the harbor mouth (Z >= 115)
     let shoreFactor = 0.02;
     if (worldZ > 102) {
       const normZ = THREE.MathUtils.clamp((worldZ - 102) / 24, 0, 1);
@@ -3048,20 +3110,29 @@ export class VikingWorld {
     }
 
     if (this.weather === 'stormy') {
-      // Formidable Norse tempest: tall rolling swells + turbulent cross-waves + sharp whitecap chops
-      const swell1 = Math.sin(worldZ * 0.038 + t * 2.3 + worldX * 0.014) * 2.2 * shoreFactor;
-      const swell2 = Math.cos(worldX * 0.05 - t * 1.85 + worldZ * 0.018) * 1.35 * shoreFactor;
+      // Formidable Norse tempest: Gerstner peaked waves + turbulent cross-waves
+      const raw1 = Math.sin(worldZ * 0.038 + t * 2.3 + worldX * 0.014);
+      const gerstner1 = Math.sign(raw1) * Math.pow(Math.abs(raw1), 1.35) * 2.2 * shoreFactor;
+
+      const raw2 = Math.cos(worldX * 0.05 - t * 1.85 + worldZ * 0.018);
+      const gerstner2 = Math.sign(raw2) * Math.pow(Math.abs(raw2), 1.25) * 1.35 * shoreFactor;
+
       const chop = Math.sin((worldX * 0.11 + worldZ * 0.09) + t * 3.6) * 0.7 * shoreFactor;
       const ripple = Math.cos((worldX * 0.22 - worldZ * 0.17) + t * 4.8) * 0.28 * shoreFactor;
-      return baseWaterY + swell1 + swell2 + chop + ripple;
+      return baseWaterY + gerstner1 + gerstner2 + chop + ripple;
     } else if (this.weather === 'snowy') {
-      const swell = Math.sin(worldZ * 0.04 + t * 1.6) * 0.75 * shoreFactor;
+      const raw = Math.sin(worldZ * 0.04 + t * 1.6);
+      const swell = Math.sign(raw) * Math.pow(Math.abs(raw), 1.2) * 0.8 * shoreFactor;
       const chop = Math.cos(worldX * 0.07 + t * 2.2) * 0.35 * shoreFactor;
       return baseWaterY + swell + chop;
     } else if (this.weather === 'foggy') {
       return baseWaterY + Math.sin(worldZ * 0.025 + t * 1.1) * 0.45 * shoreFactor;
     } else {
-      return baseWaterY + (Math.sin(worldZ * 0.032 + t * 1.5) * 0.25 + Math.cos(worldX * 0.04 + t * 1.2) * 0.15) * shoreFactor;
+      // Clear Nordic Fjord Gerstner rolling wavelets
+      const raw = Math.sin(worldZ * 0.032 + t * 1.5);
+      const swell = Math.sign(raw) * Math.pow(Math.abs(raw), 1.15) * 0.32 * shoreFactor;
+      const chop = Math.cos(worldX * 0.04 + t * 1.2) * 0.18 * shoreFactor;
+      return baseWaterY + swell + chop;
     }
   }
 
@@ -3193,6 +3264,44 @@ export class VikingWorld {
       this.hemiLight.intensity = THREE.MathUtils.lerp(this.hemiLight.intensity, this.targetHemiIntensity, lerpSpeed);
       this.hemiLight.color.lerp(this.targetHemiSkyColor, lerpSpeed);
       this.hemiLight.groundColor.lerp(this.targetHemiGroundColor, lerpSpeed);
+    }
+
+    // Atmospheric God Rays pulse and Aurora undulating ribbon wave
+    if (this.godRaysGroup) {
+      const rayPulse = 0.08 + Math.sin(elapsed * 0.8) * 0.04;
+      this.godRaysGroup.children.forEach((child, i) => {
+        if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshBasicMaterial) {
+          child.material.opacity = rayPulse + (i % 2 === 0 ? 0.03 : 0);
+        }
+      });
+    }
+
+    if (this.auroraMesh) {
+      const geo = this.auroraMesh.geometry as THREE.PlaneGeometry;
+      const posAttr = geo.attributes.position;
+      const count = posAttr.count;
+      for (let i = 0; i < count; i++) {
+        const x = posAttr.getX(i);
+        const wave = Math.sin(x * 0.03 + elapsed * 1.2) * 8.0 + Math.cos(x * 0.07 - elapsed * 0.8) * 4.0;
+        posAttr.setZ(i, wave);
+      }
+      posAttr.needsUpdate = true;
+    }
+
+    // Dynamic Ship Wake positioning following Drakkar longship
+    if (this.shipWakeGroup && this.shipGroup) {
+      const speedMag = Math.abs(this.shipSpeed);
+      if (speedMag > 0.5) {
+        this.shipWakeGroup.visible = true;
+        this.shipWakeGroup.position.copy(this.shipGroup.position);
+        this.shipWakeGroup.rotation.y = this.shipRotation;
+        const wakeMesh = this.shipWakeGroup.children[0] as THREE.Mesh;
+        if (wakeMesh && wakeMesh.material instanceof THREE.MeshBasicMaterial) {
+          wakeMesh.material.opacity = Math.min(0.65, speedMag / 18);
+        }
+      } else {
+        this.shipWakeGroup.visible = false;
+      }
     }
 
     // Cinematic Camera interpolation during Drakkar onboarding tour

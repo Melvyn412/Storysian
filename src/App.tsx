@@ -165,8 +165,14 @@ import { RobloxPerfStats } from './components/RobloxPerfStats';
 import { CheckpointManager } from './game/CheckpointManager';
 import { TycoonConveyorSim } from './game/TycoonConveyorSim';
 import { adMediation, AdRewardType, AdNetwork } from './game/AdMediationService';
+import { crazyGamesService } from './game/CrazyGamesService';
 import { RewardedAdModal } from './components/RewardedAdModal';
 import { RevivePromptModal } from './components/RevivePromptModal';
+import { saveManager } from './game/SaveManager';
+import { cloudService } from './firebase/cloudService';
+import { validateFirestoreConnection } from './firebase/config';
+import { InteractiveOnboardingHUD } from './components/InteractiveOnboardingHUD';
+import { GlobalCloudLeaderboardModal } from './components/GlobalCloudLeaderboardModal';
 
 const INITIAL_SKINS: AvatarSkin[] = [
   {
@@ -690,9 +696,26 @@ export default function App() {
   // Real-Time Multiplayer State (WebSockets)
   const [isWsConnected, setIsWsConnected] = useState(false);
   const [roomId, setRoomId] = useState<string>(() => {
-    const params = new URLSearchParams(window.location.search);
-    return (params.get('room') || 'katfjord-main').trim().toLowerCase();
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('roomId') || params.get('room') || 'katfjord-main').trim().toLowerCase();
+    } catch {
+      return 'katfjord-main';
+    }
   });
+
+  // CrazyGames SDK isInstantMultiplayer & inviteParams detection after safe init
+  useEffect(() => {
+    crazyGamesService.init().then(() => {
+      if (crazyGamesService.isInstantMultiplayer()) {
+        const targetRoom = crazyGamesService.getInviteRoomId() || new URLSearchParams(window.location.search).get('roomId');
+        if (targetRoom && targetRoom.trim().toLowerCase() !== roomId) {
+          setRoomId(targetRoom.trim().toLowerCase());
+        }
+        console.log('[CrazyGames SDK] isInstantMultiplayer active, party leader lobby connected:', targetRoom || roomId);
+      }
+    }).catch(() => {});
+  }, [roomId]);
 
   useEffect(() => {
     try {
@@ -779,6 +802,10 @@ export default function App() {
   isReviveModalOpenRef.current = isReviveModalOpen;
 
   useEffect(() => {
+    adMediation.initPortalSDKs().then(() => {
+      crazyGamesService.loadingStop();
+      crazyGamesService.gameplayStart();
+    });
     adMediation.registerFallbackUI((rewardType, onRewardClaimed) => {
       setActiveRewardedAd({
         isOpen: true,
@@ -788,7 +815,301 @@ export default function App() {
       });
     });
   }, []);
+
+  // Save & Persistence Notification State
+  const [showSavedIndicator, setShowSavedIndicator] = useState(false);
   const [audioVolume, setAudioVolume] = useState(0.8);
+
+  // 60-Second Interactive Onboarding State
+  const [onboardingStep, setOnboardingStep] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('viking_onboarding_step');
+      return saved !== null ? parseInt(saved, 10) : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const onboardingStepRef = useRef(onboardingStep);
+  onboardingStepRef.current = onboardingStep;
+
+  const advanceOnboarding = useCallback((stepJustFinished: number) => {
+    setOnboardingStep((prev) => {
+      if (prev === stepJustFinished) {
+        const next = stepJustFinished + 1;
+        try {
+          localStorage.setItem('viking_onboarding_step', next.toString());
+        } catch {}
+        if (next >= 4) {
+          sound.playVictoryTriumph();
+          setStats((s) => ({ ...s, silver: s.silver + 500 }));
+          addFloatingNumberRef.current('👑 CHIEFTAIN TRIAL COMPLETE! +500 Silver Bullion & Title Unlocked!', '#eab308', true);
+        } else {
+          sound.playButtonClick();
+          addFloatingNumberRef.current(`✨ Trial Step ${next} of 4 Unlocked!`, '#38bdf8', true);
+        }
+        return next;
+      }
+      return prev;
+    });
+  }, []);
+  const advanceOnboardingRef = useRef(advanceOnboarding);
+  advanceOnboardingRef.current = advanceOnboarding;
+
+  // Global Cloud Leaderboard Modal & Cloud Sync Status
+  const [showGlobalCloudLeaderboard, setShowGlobalCloudLeaderboard] = useState(false);
+  const [cloudSynced, setCloudSynced] = useState(false);
+
+  // Firestore Cloud Save Hydration
+  useEffect(() => {
+    validateFirestoreConnection()
+      .then(async (connected) => {
+        if (!connected) return;
+        const cloudData = await cloudService.loadProgress();
+        if (cloudData) {
+          setStats((prev) => ({
+            ...prev,
+            silver: Math.max(prev.silver, cloudData.silver),
+            valor: Math.max(prev.valor, cloudData.valor),
+            level: Math.max(prev.level, cloudData.level),
+            wood: Math.max(prev.wood, cloudData.wood),
+            iron: Math.max(prev.iron, cloudData.iron),
+          }));
+          if (typeof cloudData.onboardingStep === 'number') {
+            setOnboardingStep((prev) => Math.max(prev, cloudData.onboardingStep!));
+          }
+          setCloudSynced(true);
+          addFloatingNumberRef.current('☁️ Cloud Save Synced with Odin’s Vault', '#10b981', true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Periodic Cloud Auto-Save (Every 25 seconds)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const s = statsRef.current;
+      cloudService.saveProgress({
+        name: s.name,
+        clan: s.clan,
+        level: s.level,
+        silver: s.silver,
+        valor: s.valor,
+        wood: s.wood,
+        iron: s.iron,
+        kills: 0,
+        equippedWeapon: s.equippedGear?.weaponId || 'axe_iron',
+        onboardingStep: onboardingStepRef.current,
+      });
+    }, 25000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // 1. Hydrate saved game from Odin's Vault (SaveManager)
+  useEffect(() => {
+    const saved = saveManager.load();
+    if (!saved) return;
+
+    if (saved.stats) {
+      setStats((prev) => ({
+        ...prev,
+        silver: saved.stats.silver ?? prev.silver,
+        valor: saved.stats.valor ?? prev.valor,
+        level: saved.stats.level ?? prev.level,
+        wood: saved.stats.wood ?? prev.wood,
+        iron: saved.stats.iron ?? prev.iron,
+        clan: saved.stats.clan || prev.clan,
+        name: saved.stats.name || prev.name,
+        skinId: saved.stats.skinId || prev.skinId,
+        equippedGear: saved.stats.equippedGear || prev.equippedGear,
+      }));
+    }
+    if (typeof saved.freeWheelSpins === 'number') {
+      setFreeWheelSpins(saved.freeWheelSpins);
+    }
+    if (typeof saved.gbpWalletBalance === 'number') {
+      setGbpWalletBalance(saved.gbpWalletBalance);
+    }
+    if (saved.hasGoldSagaPass) {
+      setHasGoldSagaPass(true);
+    }
+    if (saved.ownedGamepassIds?.length) {
+      setGamepasses((prev) =>
+        prev.map((gp) => ({ ...gp, owned: saved.ownedGamepassIds.includes(gp.id) || gp.owned }))
+      );
+    }
+    if (saved.sagaTiers?.length) {
+      setSagaTiers((prev) =>
+        prev.map((t) => {
+          const found = saved.sagaTiers.find((s) => s.tier === t.tier);
+          return found
+            ? { ...t, claimedFree: found.claimedFree, claimedGold: found.claimedGold }
+            : t;
+        })
+      );
+    }
+    if (saved.unlockedPetIds?.length) {
+      setPets((prev) =>
+        prev.map((p) => ({ ...p, unlocked: saved.unlockedPetIds.includes(p.id) || p.unlocked }))
+      );
+    }
+    if (saved.activePetId) {
+      setActivePetId(saved.activePetId as PetId);
+    }
+    if (saved.unlockedMountIds?.length) {
+      setMounts((prev) =>
+        prev.map((m) => ({ ...m, unlocked: saved.unlockedMountIds.includes(m.id) || m.unlocked }))
+      );
+    }
+    if (saved.activeMountId) {
+      setActiveMountId(saved.activeMountId as MountId);
+    }
+    if (saved.unlockedMountArmorIds?.length) {
+      setMountArmor((prev) =>
+        prev.map((ma) => ({
+          ...ma,
+          unlocked: saved.unlockedMountArmorIds.includes(ma.id) || ma.unlocked,
+        }))
+      );
+    }
+    if (saved.tycoonLevels) {
+      setTycoonBuildings((prev) =>
+        prev.map((b) => ({ ...b, level: saved.tycoonLevels[b.id] ?? b.level }))
+      );
+    }
+    if (saved.unlockedBadgeIds?.length) {
+      setBadges((prev) =>
+        prev.map((b) => ({ ...b, unlocked: saved.unlockedBadgeIds.includes(b.id) || b.unlocked }))
+      );
+    }
+    if (saved.completedQuestIds?.length) {
+      setQuests((prev) =>
+        prev.map((q) => ({
+          ...q,
+          completed: saved.completedQuestIds.includes(q.id) || q.completed,
+        }))
+      );
+    }
+    if (saved.unlockedSkinIds?.length) {
+      setSkins((prev) =>
+        prev.map((s) => ({ ...s, unlocked: saved.unlockedSkinIds.includes(s.id) || s.unlocked }))
+      );
+    }
+    if (saved.foragerSatchel) {
+      setForagerSatchel(saved.foragerSatchel);
+    }
+    if (saved.petEvolutions) {
+      setPetEvolutions((prev) => ({ ...prev, ...saved.petEvolutions }));
+    }
+    if (saved.fusedPetChimeras?.length) {
+      setFusedPetChimeras(saved.fusedPetChimeras);
+    }
+    if (saved.modularFortressPieces?.length) {
+      setModularFortressPieces(saved.modularFortressPieces);
+    }
+    if (saved.settings?.volume !== undefined) {
+      setAudioVolume(saved.settings.volume);
+    }
+    if (saved.settings?.mouseSensitivity !== undefined) {
+      setMouseSensitivity(saved.settings.mouseSensitivity);
+    }
+  }, []);
+
+  // 2. Listen for save events to show brief unobtrusive indicator
+  useEffect(() => {
+    return saveManager.onSave(() => {
+      setShowSavedIndicator(true);
+      const timer = setTimeout(() => setShowSavedIndicator(false), 2400);
+      return () => clearTimeout(timer);
+    });
+  }, []);
+
+  // 3. Auto-Save System: Periodic auto-save every 6 seconds when player stats or items evolve
+  const lastSavedStateKeyRef = useRef('');
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const ownedPasses = gamepasses.filter((g) => g.owned).map((g) => g.id);
+      const unlockedPets = pets.filter((p) => p.unlocked).map((p) => p.id);
+      const unlockedMounts = mounts.filter((m) => m.unlocked).map((m) => m.id);
+      const unlockedArmor = mountArmor.filter((a) => a.unlocked).map((a) => a.id);
+      const unlockedBadgeList = badges.filter((b) => b.unlocked).map((b) => b.id);
+      const completedQuests = quests.filter((q) => q.completed).map((q) => q.id);
+      const unlockedSkinList = skins.filter((s) => s.unlocked).map((s) => s.id);
+      const tycoonLvs: Record<string, number> = {};
+      tycoonBuildings.forEach((b) => {
+        tycoonLvs[b.id] = b.level;
+      });
+
+      const stateHash = `${stats.silver}_${stats.valor}_${stats.level}_${stats.wood}_${stats.iron}_${freeWheelSpins}_${ownedPasses.length}_${unlockedPets.length}_${unlockedMounts.length}_${unlockedBadgeList.length}_${completedQuests.length}`;
+
+      if (stateHash !== lastSavedStateKeyRef.current) {
+        lastSavedStateKeyRef.current = stateHash;
+        saveManager.save({
+          stats: {
+            silver: stats.silver,
+            valor: stats.valor,
+            level: stats.level,
+            wood: stats.wood,
+            iron: stats.iron,
+            clan: stats.clan,
+            name: stats.name,
+            skinId: stats.skinId,
+            equippedGear: stats.equippedGear || DEFAULT_EQUIPPED_GEAR,
+          },
+          freeWheelSpins,
+          gbpWalletBalance,
+          ownedGamepassIds: ownedPasses,
+          sagaTiers: sagaTiers.map((t) => ({
+            tier: t.tier,
+            claimedFree: t.claimedFree,
+            claimedGold: t.claimedGold,
+          })),
+          hasGoldSagaPass,
+          unlockedPetIds: unlockedPets,
+          activePetId: activePetId || 'pet_odin_raven',
+          petEvolutions,
+          fusedPetChimeras,
+          unlockedMountIds: unlockedMounts,
+          activeMountId: activeMountId || 'mount_war_horse',
+          unlockedMountArmorIds: unlockedArmor,
+          tycoonLevels: tycoonLvs,
+          unlockedBadgeIds: unlockedBadgeList,
+          foragerSatchel,
+          completedQuestIds: completedQuests,
+          unlockedSkinIds: unlockedSkinList,
+          modularFortressPieces,
+          activeCheckpointId: checkpointMgrRef.current?.activeCheckpointId,
+          settings: {
+            volume: audioVolume,
+            mouseSensitivity,
+          },
+        });
+      }
+    }, 6000);
+
+    return () => clearInterval(timer);
+  }, [
+    stats,
+    freeWheelSpins,
+    gbpWalletBalance,
+    gamepasses,
+    sagaTiers,
+    hasGoldSagaPass,
+    pets,
+    activePetId,
+    petEvolutions,
+    fusedPetChimeras,
+    mounts,
+    activeMountId,
+    mountArmor,
+    tycoonBuildings,
+    badges,
+    foragerSatchel,
+    quests,
+    skins,
+    modularFortressPieces,
+    audioVolume,
+    mouseSensitivity,
+  ]);
   const [skillCooldowns, setSkillCooldowns] = useState<
     Record<'whirlwind' | 'thunder_leap' | 'frost_nova', number>
   >({
@@ -2255,6 +2576,7 @@ export default function App() {
 
             setStats((prev) => ({ ...prev, wood: prev.wood + 2, silver: prev.silver + 10 }));
             advanceQuest('chop', 1);
+            advanceOnboardingRef.current(1);
             break;
           } else if (obj.type === 'ore' && obj.position.distanceTo(playerPos) < 7.0) {
             sound.playHitImpact(false);
@@ -2411,6 +2733,7 @@ export default function App() {
         if (nextSailing) {
           advanceQuest('sail', 1);
           unlockBadge('badge_shipwright');
+          advanceOnboardingRef.current(3);
           sound.playFanfare();
           player.position.set(22, 3.75, 87);
           player.velocity.set(0, 0, 0);
@@ -3591,6 +3914,7 @@ export default function App() {
         isMouseDownRef.current = true;
         mousePrevRef.current = { x: e.clientX, y: e.clientY };
         player.setBlocking(true);
+        advanceOnboardingRef.current(2);
       } else if (e.button === 1) {
         // Middle click = Camera drag
         isMouseDownRef.current = true;
@@ -4255,6 +4579,9 @@ export default function App() {
     if (item && playerRef.current) {
       playerRef.current.setTool(item.type);
     }
+    if (slot === 0) {
+      advanceOnboardingRef.current(0);
+    }
   };
 
   // Avatar skin change
@@ -4496,6 +4823,8 @@ export default function App() {
         }}
         showLeaderboard={showLeaderboard}
         onToggleLeaderboard={() => setShowLeaderboard(!showLeaderboard)}
+        showGlobalCloudLeaderboard={showGlobalCloudLeaderboard}
+        onToggleGlobalCloudLeaderboard={() => setShowGlobalCloudLeaderboard((prev) => !prev)}
         showQuests={showQuests}
         onToggleQuests={() => setShowQuests(!showQuests)}
         showCustomizer={showCustomizer}
@@ -4703,6 +5032,21 @@ export default function App() {
         damageFlash={damageFlash}
         activeBuffs={activeFeastBuffs}
       />
+
+      {/* Quick Controls Bar for Instant Reviewer & Player Onboarding */}
+      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden sm:flex items-center gap-2.5 px-4 py-1.5 rounded-xl bg-neutral-950/85 backdrop-blur-md border border-neutral-800 text-xs text-neutral-300 shadow-xl">
+        <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">WASD</span>
+        <span className="text-[11px] text-neutral-300">Move</span>
+        <span className="text-neutral-600">·</span>
+        <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">SPACE</span>
+        <span className="text-[11px] text-neutral-300">Jump</span>
+        <span className="text-neutral-600">·</span>
+        <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">CLICK</span>
+        <span className="text-[11px] text-neutral-300">Attack / Chop</span>
+        <span className="text-neutral-600">·</span>
+        <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">E</span>
+        <span className="text-[11px] text-neutral-300">Board Ship / Talk</span>
+      </div>
 
       {/* Roblox Hotbar (Slots 1-9 & Backpack drawer toggle) */}
       <RobloxHotbar
@@ -6716,6 +7060,37 @@ export default function App() {
         onSilverRevive={handleReviveViaSilver}
         onCheckpointRespawn={handleRespawnAtCheckpoint}
         activeNetwork={activeRewardedAd.network}
+      />
+
+      {/* 24. Auto-Save To Odin's Vault Indicator Toast */}
+      {showSavedIndicator && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-neutral-950/90 border border-emerald-500/60 text-emerald-300 text-xs font-semibold px-3.5 py-2 rounded-full shadow-2xl backdrop-blur-md animate-fade-in pointer-events-none">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+          <span>💾 Odin's Vault: Progress Saved</span>
+        </div>
+      )}
+
+      {/* 25. 60-Second Interactive Onboarding HUD for First-Time Chieftains */}
+      <InteractiveOnboardingHUD
+        currentStep={onboardingStep}
+        isComplete={onboardingStep >= 4}
+        onDismiss={() => {
+          setOnboardingStep(4);
+          try {
+            localStorage.setItem('viking_onboarding_step', '4');
+          } catch {}
+        }}
+      />
+
+      {/* 26. Global Hall of Chieftains (Firebase Cloud Leaderboards & Sync) */}
+      <GlobalCloudLeaderboardModal
+        isOpen={showGlobalCloudLeaderboard}
+        onClose={() => setShowGlobalCloudLeaderboard(false)}
+        currentPlayerName={stats.name}
+        currentPlayerClan={stats.clan}
+        currentPlayerLevel={stats.level}
+        currentPlayerSilver={stats.silver}
+        currentPlayerValor={stats.valor}
       />
     </div>
   );

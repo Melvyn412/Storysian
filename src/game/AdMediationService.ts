@@ -8,6 +8,7 @@ declare global {
   interface Window {
     // Poki SDK
     PokiSDK?: {
+      init?: () => Promise<void>;
       rewardedBreak: (onReward: () => void) => Promise<boolean>;
       commercialBreak: () => Promise<void>;
       gameplayStart: () => void;
@@ -16,6 +17,7 @@ declare global {
     // CrazyGames SDK
     CrazyGames?: {
       SDK?: {
+        init?: () => Promise<void>;
         ad: {
           requestAd: (
             type: 'rewarded' | 'midgame',
@@ -25,6 +27,16 @@ declare global {
               adError?: (error: unknown) => void;
             }
           ) => void;
+        };
+        game?: {
+          isInstantMultiplayer?: boolean;
+          inviteParams?: Record<string, string>;
+          inviteLink?: (params: Record<string, string>) => string;
+          showInviteButton?: (params: Record<string, string>) => void;
+          hideInviteButton?: () => void;
+          gameplayStart?: () => void;
+          gameplayStop?: () => void;
+          happytime?: () => void;
         };
       };
     };
@@ -82,6 +94,8 @@ export const NORSE_SPONSORS: AdSponsorInfo[] = [
   },
 ];
 
+import { crazyGamesService } from './CrazyGamesService';
+
 class AdMediationService {
   private fallbackAdHandler: ((placement: AdRewardType, resolve: (awarded: boolean) => void) => void) | null = null;
 
@@ -92,13 +106,62 @@ class AdMediationService {
   public detectAvailableNetwork(): AdNetwork {
     if (typeof window === 'undefined') return 'in_engine';
     if (window.PokiSDK && typeof window.PokiSDK.rewardedBreak === 'function') return 'poki';
-    if (window.CrazyGames?.SDK?.ad && typeof window.CrazyGames.SDK.ad.requestAd === 'function') return 'crazygames';
+    const cgAd = crazyGamesService.getAd();
+    if (cgAd && typeof cgAd.requestAd === 'function') return 'crazygames';
     if (typeof window.adBreak === 'function') return 'google_h5';
     return 'in_engine';
   }
 
   public getActiveNetwork(): AdNetwork {
     return this.detectAvailableNetwork();
+  }
+
+  public async initPortalSDKs(): Promise<void> {
+    if (typeof window === 'undefined') return;
+    try {
+      if (window.PokiSDK && typeof window.PokiSDK.init === 'function') {
+        await window.PokiSDK.init();
+      }
+    } catch {
+      // safe fallback
+    }
+    await crazyGamesService.init();
+  }
+
+  public async requestMidrollAd(): Promise<void> {
+    const network = this.detectAvailableNetwork();
+    if (network === 'poki' && window.PokiSDK?.commercialBreak) {
+      try {
+        window.PokiSDK.gameplayStop();
+        await window.PokiSDK.commercialBreak();
+        window.PokiSDK.gameplayStart();
+      } catch {
+        // safe fallback
+      }
+    } else if (network === 'crazygames') {
+      const cgAd = crazyGamesService.getAd();
+      if (cgAd?.requestAd) {
+        try {
+          crazyGamesService.gameplayStop();
+          cgAd.requestAd('midgame', {
+            adFinished: () => {
+              crazyGamesService.gameplayStart();
+            },
+            adError: () => {
+              crazyGamesService.gameplayStart();
+            },
+          });
+        } catch {
+          crazyGamesService.gameplayStart();
+        }
+      }
+    } else if (network === 'google_h5' && window.adBreak) {
+      try {
+        window.adBreak({ type: 'next', name: 'midgame_transition' });
+      } catch {
+        // safe fallback
+      }
+    }
   }
 
   public async showRewardedBreak(placement: AdRewardType): Promise<boolean> {
@@ -136,23 +199,29 @@ class AdMediationService {
     }
 
     // 2. CrazyGames SDK Integration
-    if (network === 'crazygames' && window.CrazyGames?.SDK?.ad) {
-      try {
-        return await new Promise<boolean>((resolve) => {
-          let rewarded = false;
-          window.CrazyGames!.SDK!.ad.requestAd('rewarded', {
-            adStarted: () => {},
-            adFinished: () => {
-              rewarded = true;
-              resolve(true);
-            },
-            adError: () => {
-              resolve(rewarded);
-            },
+    if (network === 'crazygames') {
+      const cgAd = crazyGamesService.getAd();
+      if (cgAd?.requestAd) {
+        try {
+          crazyGamesService.gameplayStop();
+          return await new Promise<boolean>((resolve) => {
+            let rewarded = false;
+            cgAd.requestAd('rewarded', {
+              adStarted: () => {},
+              adFinished: () => {
+                rewarded = true;
+                crazyGamesService.gameplayStart();
+                resolve(true);
+              },
+              adError: () => {
+                crazyGamesService.gameplayStart();
+                resolve(rewarded);
+              },
+            });
           });
-        });
-      } catch {
-        // Fall back to in-engine UI
+        } catch {
+          crazyGamesService.gameplayStart();
+        }
       }
     }
 

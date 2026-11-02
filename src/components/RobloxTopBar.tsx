@@ -38,6 +38,7 @@ import {
   Music,
   Share2,
   CreditCard,
+  Cloud,
 } from 'lucide-react';
 import { WeatherCondition } from '../types';
 import { sound } from '../audio/soundEngine';
@@ -52,6 +53,8 @@ interface RobloxTopBarProps {
   onToggleMute: () => void;
   showLeaderboard: boolean;
   onToggleLeaderboard: () => void;
+  showGlobalCloudLeaderboard?: boolean;
+  onToggleGlobalCloudLeaderboard?: () => void;
   showQuests: boolean;
   onToggleQuests: () => void;
   showCustomizer: boolean;
@@ -123,6 +126,8 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
   onToggleMute,
   showLeaderboard,
   onToggleLeaderboard,
+  showGlobalCloudLeaderboard,
+  onToggleGlobalCloudLeaderboard,
   showQuests,
   onToggleQuests,
   showCustomizer,
@@ -733,10 +738,25 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
                   ? 'bg-neutral-700 text-white'
                   : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200'
               }`}
-              title="Leaderboard (Tab)"
+              title="Room Warriors Leaderboard (Tab)"
             >
               <Users className="w-4 h-4" />
             </button>
+
+            {onToggleGlobalCloudLeaderboard && (
+              <button
+                onClick={onToggleGlobalCloudLeaderboard}
+                className={`p-1.5 rounded transition flex items-center gap-1 ${
+                  showGlobalCloudLeaderboard
+                    ? 'bg-amber-600 text-neutral-950 font-bold'
+                    : 'bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-amber-500/30'
+                }`}
+                title="Global Cloud Hall of Chieftains (Firestore Live Sync)"
+              >
+                <Trophy className="w-4 h-4 text-amber-400" />
+                <Cloud className="w-3 h-3 text-emerald-400 -ml-0.5" />
+              </button>
+            )}
 
             <button
               onClick={onToggleMute}

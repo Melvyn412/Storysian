@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Persistent cloud progression record for Viking Realm chieftains.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID or anonymous chieftain ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Chieftain warrior name."
+        },
+        "clan": {
+          "type": "string",
+          "description": "Pledged Norse clan (Katfjord, Frostfang, etc.)."
+        },
+        "level": {
+          "type": "number",
+          "description": "Character chieftain level."
+        },
+        "silver": {
+          "type": "number",
+          "description": "Total silver bullion currency."
+        },
+        "valor": {
+          "type": "number",
+          "description": "PvP valor and combat renown."
+        },
+        "wood": {
+          "type": "number",
+          "description": "Pine and Yggdrasil timber stock."
+        },
+        "iron": {
+          "type": "number",
+          "description": "Bog iron and Damascus steel stock."
+        },
+        "kills": {
+          "type": "number",
+          "description": "Monsters and Saxon raiders vanquished."
+        },
+        "equippedWeapon": {
+          "type": "string",
+          "description": "Active equipped weapon item ID."
+        },
+        "pets": {
+          "type": "string",
+          "description": "Serialized JSON string of hatched Viking companion pets."
+        },
+        "activePetId": {
+          "type": "string",
+          "description": "Currently summoned companion pet ID."
+        },
+        "activeMountId": {
+          "type": "string",
+          "description": "Currently mounted war-beast ID."
+        },
+        "onboardingStep": {
+          "type": "number",
+          "description": "Current interactive onboarding quest step (0 to 4)."
+        },
+        "lastSavedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of last cloud synchronization."
+        }
+      },
+      "required": ["userId", "name", "level", "silver", "valor"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Global competitive ranking record across all Viking servers.",
+      "type": "object",
+      "properties": {
+        "entryId": {
+          "type": "string",
+          "description": "Unique entry identifier."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Player UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Chieftain display name."
+        },
+        "clan": {
+          "type": "string",
+          "description": "Warrior clan."
+        },
+        "score": {
+          "type": "number",
+          "description": "Metric value (e.g. Valor, Level, or Boss Damage)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["valor", "level", "silver", "boss_damage"],
+          "description": "Leaderboard category."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of record submission."
+        }
+      },
+      "required": ["entryId", "userId", "name", "clan", "score", "category"]
+    },
+    "MarketplaceListing": {
+      "title": "MarketplaceListing",
+      "description": "Asynchronous player-to-player trade listing for pets and relics.",
+      "type": "object",
+      "properties": {
+        "listingId": {
+          "type": "string",
+          "description": "Unique marketplace listing ID."
+        },
+        "sellerId": {
+          "type": "string",
+          "description": "Seller player UID."
+        },
+        "sellerName": {
+          "type": "string",
+          "description": "Seller display name."
+        },
+        "petName": {
+          "type": "string",
+          "description": "Name of pet listed for sale."
+        },
+        "petTier": {
+          "type": "string",
+          "description": "Rarity tier (Common, Rare, Epic, Legendary, Mythic)."
+        },
+        "petDataJson": {
+          "type": "string",
+          "description": "Serialized companion pet stats and abilities."
+        },
+        "priceSilver": {
+          "type": "number",
+          "description": "Required silver bullion to purchase."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "sold", "cancelled"],
+          "description": "Current status of the trade listing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["listingId", "sellerId", "sellerName", "petName", "priceSilver", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Player profile document indexed by user authentication UID."
+    },
+    "/leaderboards/{entryId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Global leaderboard document for real-time competitive rankings."
+    },
+    "/marketplace/{listingId}": {
+      "schema": "MarketplaceListing",
+      "description": "Public player trading post for pets and relics."
+    }
+  }
+}

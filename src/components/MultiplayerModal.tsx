@@ -24,6 +24,7 @@ import {
   SupplyDropEvent,
   TerritoryHolderState,
 } from '../types';
+import { crazyGamesService } from '../game/CrazyGamesService';
 
 interface MultiplayerModalProps {
   isOpen: boolean;
@@ -139,7 +140,9 @@ export const MultiplayerModal: React.FC<MultiplayerModalProps> = ({
     : shareUrl;
 
   const handleCopyInvite = () => {
-    navigator.clipboard?.writeText(shareUrl).catch(() => {});
+    const cgLink = crazyGamesService.getInviteLink({ roomId });
+    const finalLink = cgLink || shareUrl;
+    navigator.clipboard?.writeText(finalLink).catch(() => {});
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
   };
