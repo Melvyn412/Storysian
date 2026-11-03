@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "name": "Storysian Viking War Council: 3D Norse Realm",
+  "short_name": "Viking Realm",
+  "description": "3D Norse sandbox multiplayer RPG with Drakkar naval sieges, fortress building, and mythic boss raids.",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0a0a0a",
+  "background_color": "#0a0a0a",
+  "categories": ["games", "action", "roleplaying"],
+  "icons": [
+    {
+      "src": "/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

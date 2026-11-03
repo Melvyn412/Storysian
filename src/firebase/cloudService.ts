@@ -330,6 +330,86 @@ class CloudService {
       return null;
     }
   }
+
+  /**
+   * Post a Clan War declaration or recruitment notice
+   */
+  public async postClanBulletin(
+    authorName: string,
+    clan: string,
+    title: string,
+    message: string,
+    memberCount = 1
+  ): Promise<boolean> {
+    try {
+      const user = await this.getReadyUser();
+      if (!user) return false;
+
+      const bulletinId = `blt_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      const docRef = doc(db, 'clan_bulletins', bulletinId);
+      await setDoc(docRef, {
+        bulletinId,
+        authorId: user.uid,
+        authorName,
+        clan,
+        title,
+        message,
+        memberCount,
+        createdAt: new Date().toISOString(),
+      });
+      return true;
+    } catch (err) {
+      console.warn('[Firebase Cloud] Post bulletin error:', err);
+      return false;
+    }
+  }
+
+  /**
+   * Real-time subscription to active clan war and recruitment bulletins
+   */
+  public subscribeClanBulletins(callback: (bulletins: CloudClanBulletin[]) => void): () => void {
+    try {
+      const colRef = collection(db, 'clan_bulletins');
+      const q = query(colRef, orderBy('createdAt', 'desc'), limit(15));
+      const unsubscribe = onSnapshot(
+        q,
+        (snap) => {
+          const list: CloudClanBulletin[] = [];
+          snap.forEach((d) => {
+            const val = d.data();
+            list.push({
+              bulletinId: d.id,
+              authorId: val.authorId || '',
+              authorName: val.authorName || 'Chieftain',
+              clan: val.clan || 'Katfjord',
+              title: val.title || 'Clan Notice',
+              message: val.message || '',
+              memberCount: Number(val.memberCount || 1),
+              createdAt: val.createdAt || '',
+            });
+          });
+          callback(list);
+        },
+        (err) => {
+          console.warn('[Firebase Cloud] Clan bulletins error:', err);
+        }
+      );
+      return unsubscribe;
+    } catch {
+      return () => {};
+    }
+  }
+}
+
+export interface CloudClanBulletin {
+  bulletinId: string;
+  authorId: string;
+  authorName: string;
+  clan: string;
+  title: string;
+  message: string;
+  memberCount: number;
+  createdAt: string;
 }
 
 export const cloudService = new CloudService();

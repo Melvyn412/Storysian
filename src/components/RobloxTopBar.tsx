@@ -39,6 +39,7 @@ import {
   Share2,
   CreditCard,
   Cloud,
+  BookOpen,
 } from 'lucide-react';
 import { WeatherCondition } from '../types';
 import { sound } from '../audio/soundEngine';
@@ -55,6 +56,8 @@ interface RobloxTopBarProps {
   onToggleLeaderboard: () => void;
   showGlobalCloudLeaderboard?: boolean;
   onToggleGlobalCloudLeaderboard?: () => void;
+  showStudioPortal?: boolean;
+  onToggleStudioPortal?: () => void;
   showQuests: boolean;
   onToggleQuests: () => void;
   showCustomizer: boolean;
@@ -128,6 +131,8 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
   onToggleLeaderboard,
   showGlobalCloudLeaderboard,
   onToggleGlobalCloudLeaderboard,
+  showStudioPortal,
+  onToggleStudioPortal,
   showQuests,
   onToggleQuests,
   showCustomizer,
@@ -758,6 +763,21 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
               </button>
             )}
 
+            {onToggleStudioPortal && (
+              <button
+                onClick={onToggleStudioPortal}
+                className={`p-1.5 rounded transition flex items-center gap-1 ${
+                  showStudioPortal
+                    ? 'bg-amber-500 text-black font-extrabold'
+                    : 'bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-amber-500/30'
+                }`}
+                title="Storysian Studio Portal & 3D Codex (PWA / Press Kit / Clan Bulletins)"
+              >
+                <BookOpen className="w-4 h-4 text-amber-400" />
+                <span className="hidden xl:inline text-[10px] font-bold">Studio Hub</span>
+              </button>
+            )}
+
             <button
               onClick={onToggleMute}
               className="p-1.5 bg-neutral-800 hover:bg-neutral-700 rounded text-neutral-200 transition"
@@ -1012,6 +1032,19 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
               >
                 <Sparkles className="w-4 h-4 text-purple-400 shrink-0" />
                 <span>Pet Runic Fusion</span>
+              </button>
+            )}
+
+            {onToggleStudioPortal && (
+              <button
+                onClick={() => {
+                  onToggleStudioPortal();
+                  setShowMobileMenu(false);
+                }}
+                className="flex items-center gap-2 p-2.5 bg-gradient-to-r from-amber-500/20 to-amber-600/30 hover:bg-amber-500/30 rounded-xl border border-amber-500/60 text-left text-xs font-bold text-amber-300"
+              >
+                <BookOpen className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>🏛️ Studio Hub &amp; 3D Codex</span>
               </button>
             )}
 

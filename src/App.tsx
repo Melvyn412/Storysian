@@ -173,6 +173,7 @@ import { cloudService } from './firebase/cloudService';
 import { validateFirestoreConnection } from './firebase/config';
 import { InteractiveOnboardingHUD } from './components/InteractiveOnboardingHUD';
 import { GlobalCloudLeaderboardModal } from './components/GlobalCloudLeaderboardModal';
+import { VikingStudioPortalModal } from './components/VikingStudioPortalModal';
 
 const INITIAL_SKINS: AvatarSkin[] = [
   {
@@ -858,6 +859,9 @@ export default function App() {
   // Global Cloud Leaderboard Modal & Cloud Sync Status
   const [showGlobalCloudLeaderboard, setShowGlobalCloudLeaderboard] = useState(false);
   const [cloudSynced, setCloudSynced] = useState(false);
+
+  // Storysian Studio Portal & 3D Codex Modal
+  const [showStudioPortal, setShowStudioPortal] = useState(false);
 
   // Firestore Cloud Save Hydration
   useEffect(() => {
@@ -4825,6 +4829,8 @@ export default function App() {
         onToggleLeaderboard={() => setShowLeaderboard(!showLeaderboard)}
         showGlobalCloudLeaderboard={showGlobalCloudLeaderboard}
         onToggleGlobalCloudLeaderboard={() => setShowGlobalCloudLeaderboard((prev) => !prev)}
+        showStudioPortal={showStudioPortal}
+        onToggleStudioPortal={() => setShowStudioPortal((prev) => !prev)}
         showQuests={showQuests}
         onToggleQuests={() => setShowQuests(!showQuests)}
         showCustomizer={showCustomizer}
@@ -4999,6 +5005,16 @@ export default function App() {
           }
         }}
       />
+
+      {/* Persistent Floating Studio Hub & 3D Codex Button */}
+      <button
+        onClick={() => setShowStudioPortal(true)}
+        className="fixed top-14 right-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-neutral-950/90 hover:bg-neutral-900 border border-amber-500/70 text-amber-300 text-xs font-black shadow-2xl backdrop-blur-md transition hover:scale-105 cursor-pointer"
+        title="Open Storysian Studio Hub (3D Model Codex, Press Kit, PWA Install & Clan Noticeboard)"
+      >
+        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+        <span>🏛️ Studio Hub &amp; 3D Codex</span>
+      </button>
 
       {/* Active Battle Indicator */}
       {activeBattle && !showLandingPage && (
@@ -6201,6 +6217,7 @@ export default function App() {
           setIsMuted(muted);
         }}
         onOpenGamepasses={() => setShowGamepasses(true)}
+        onOpenStudioHub={() => setShowStudioPortal(true)}
         onOpenPets={() => setShowPetsModal(true)}
         onOpenTycoon={() => setShowTycoonModal(true)}
         onOpenClanHub={() => setShowClanModal(true)}
@@ -7091,6 +7108,15 @@ export default function App() {
         currentPlayerLevel={stats.level}
         currentPlayerSilver={stats.silver}
         currentPlayerValor={stats.valor}
+      />
+
+      {/* 27. Storysian Studio Web Portal, 3D Codex, Press Kit, PWA Install & Clan Bulletins */}
+      <VikingStudioPortalModal
+        isOpen={showStudioPortal}
+        onClose={() => setShowStudioPortal(false)}
+        onLaunchGame={() => setShowStudioPortal(false)}
+        playerName={stats.name}
+        playerClan={stats.clan}
       />
     </div>
   );

@@ -13,6 +13,10 @@
     <meta name="slurp" content="index, follow" />
     <meta name="author" content="Storysian" />
     <meta name="theme-color" content="#0a0a0a" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="canonical" id="canonical-link" href="https://www.storysian.com/" />
     <script>
       (function() {
@@ -20,6 +24,11 @@
           var c = document.getElementById('canonical-link');
           if (c && window.location.origin && window.location.origin.indexOf('localhost') === -1) {
             c.href = window.location.origin + window.location.pathname;
+          }
+          if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
+            window.addEventListener('load', function() {
+              navigator.serviceWorker.register('/sw.js').catch(function() {});
+            });
           }
         } catch(e) {}
       })();

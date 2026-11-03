@@ -152,6 +152,47 @@
         }
       },
       "required": ["listingId", "sellerId", "sellerName", "petName", "priceSilver", "status"]
+    },
+    "ClanBulletin": {
+      "title": "ClanBulletin",
+      "description": "Public clan recruitment and declaration notice.",
+      "type": "object",
+      "properties": {
+        "bulletinId": {
+          "type": "string",
+          "description": "Unique bulletin identifier."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Author player UID."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Chieftain name."
+        },
+        "clan": {
+          "type": "string",
+          "description": "Clan name."
+        },
+        "title": {
+          "type": "string",
+          "description": "Bulletin subject headline."
+        },
+        "message": {
+          "type": "string",
+          "description": "Recruitment message or declaration text."
+        },
+        "memberCount": {
+          "type": "number",
+          "description": "Current pledged clan warriors."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Post timestamp."
+        }
+      },
+      "required": ["bulletinId", "authorId", "authorName", "clan", "title", "message"]
     }
   },
   "firestore": {
@@ -166,6 +207,10 @@
     "/marketplace/{listingId}": {
       "schema": "MarketplaceListing",
       "description": "Public player trading post for pets and relics."
+    },
+    "/clan_bulletins/{bulletinId}": {
+      "schema": "ClanBulletin",
+      "description": "Asynchronous clan war and recruitment bulletins."
     }
   }
 }

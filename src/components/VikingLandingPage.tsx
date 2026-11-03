@@ -87,6 +87,7 @@ interface VikingLandingPageProps {
   onOpenMaelstrom?: () => void;
   onOpenHolmgang?: () => void;
   onOpenMeadHall?: () => void;
+  onOpenStudioHub?: () => void;
   onlinePlayerCount?: number;
 }
 
@@ -126,6 +127,7 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
   onOpenMaelstrom,
   onOpenHolmgang,
   onOpenMeadHall,
+  onOpenStudioHub,
   onlinePlayerCount = 1,
 }) => {
   const [selectedScenarioId, setSelectedScenarioId] = useState<BattleId>('frostfang_siege');
@@ -272,6 +274,17 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
               <span aria-hidden="true" className="text-neutral-700">·</span>
               <span className="text-neutral-300 font-medium">Rank {currentLevel} Jarl</span>
             </div>
+
+            {onOpenStudioHub && (
+              <button
+                onClick={onOpenStudioHub}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-neutral-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition cursor-pointer shrink-0"
+                title="Open Storysian Studio Hub, 3D Model Codex, Press Kit & PWA Install"
+              >
+                <BookOpen className="w-4 h-4 text-black" />
+                <span className="font-serif font-black">🏛️ Studio Hub</span>
+              </button>
+            )}
 
             <button
               onClick={onToggleMute}
