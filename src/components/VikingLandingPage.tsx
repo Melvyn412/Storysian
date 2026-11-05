@@ -39,6 +39,8 @@ import {
   Fish,
   Waves,
   UtensilsCrossed,
+  Music,
+  Heart,
 } from 'lucide-react';
 import {
   BattleScenario,
@@ -88,6 +90,13 @@ interface VikingLandingPageProps {
   onOpenHolmgang?: () => void;
   onOpenMeadHall?: () => void;
   onOpenStudioHub?: () => void;
+  onStartTutorial?: () => void;
+  onOpenRuneForge?: () => void;
+  onOpenShieldHeraldry?: () => void;
+  onOpenJukebox?: () => void;
+  onOpenBattlePass?: () => void;
+  onOpenVipChieftain?: () => void;
+  onOpenSupportCreator?: () => void;
   onlinePlayerCount?: number;
 }
 
@@ -128,6 +137,13 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
   onOpenHolmgang,
   onOpenMeadHall,
   onOpenStudioHub,
+  onStartTutorial,
+  onOpenRuneForge,
+  onOpenShieldHeraldry,
+  onOpenJukebox,
+  onOpenBattlePass,
+  onOpenVipChieftain,
+  onOpenSupportCreator,
   onlinePlayerCount = 1,
 }) => {
   const [selectedScenarioId, setSelectedScenarioId] = useState<BattleId>('frostfang_siege');
@@ -426,6 +442,18 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
                         <ChevronRight className="w-4 h-4 opacity-80" />
                       </button>
 
+                      {onStartTutorial && (
+                        <button
+                          type="button"
+                          onClick={onStartTutorial}
+                          className="flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-sm rounded-lg shadow-lg hover:shadow-amber-400/30 transition-all duration-200 cursor-pointer active:scale-[0.98] whitespace-nowrap"
+                          title="Interactive 4-step tutorial: equip axe, chop timber, duck & block, board Drakkar"
+                        >
+                          <Zap className="w-4 h-4 text-slate-950 fill-current" />
+                          <span>⚡ Play Tutorial (Chop &amp; Duck)</span>
+                        </button>
+                      )}
+
                       <button
                         onClick={onClose}
                         className="flex items-center justify-center gap-2 px-4 py-3 bg-neutral-800/90 hover:bg-neutral-700/90 border border-neutral-700 text-neutral-200 text-sm font-semibold rounded-lg transition whitespace-nowrap cursor-pointer"
@@ -461,6 +489,31 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {/* 0. Chieftain's Trial Tutorial (First-Time Players) */}
+                  {onStartTutorial && (
+                    <button
+                      type="button"
+                      onClick={onStartTutorial}
+                      className="group p-3.5 rounded-xl bg-gradient-to-br from-amber-950/80 via-neutral-900 to-amber-950/40 border-2 border-amber-500/70 hover:border-amber-400 text-left transition-all shadow-lg hover:shadow-amber-500/20 cursor-pointer flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-amber-400" />
+                          New Players
+                        </span>
+                        <Zap className="w-4 h-4 text-amber-400 fill-current group-hover:scale-110 transition-transform" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-amber-200 transition-colors">
+                          ⚡ Chieftain's Trial Tutorial
+                        </h4>
+                        <p className="text-[11px] text-neutral-300 mt-0.5 line-clamp-2">
+                          4-Step guided trial: Equip Axe [1], chop timber, duck/block boss shockwaves, &amp; board Drakkar! (+500 Silver)
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
                   {/* 1. Live Multiplayer & Co-Op Boss */}
                   {onOpenMultiplayer && (
                     <button
@@ -484,6 +537,168 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
                         </h4>
                         <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-2">
                           Co-Op World Boss raids, naval sieges &amp; Holmgang PvP battles.
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
+                  {/* 1b. Elder Futhark Rune Forge */}
+                  {onOpenRuneForge && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenRuneForge();
+                      }}
+                      className="group p-3.5 rounded-xl bg-gradient-to-br from-sky-950/70 via-neutral-900 to-neutral-900 border border-sky-500/50 hover:border-sky-400 text-left transition-all shadow-md hover:shadow-sky-500/10 cursor-pointer flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[10px] font-extrabold uppercase tracking-wider">
+                          Elemental Forging
+                        </span>
+                        <Zap className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
+                          Elder Futhark Rune Forge
+                        </h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-2">
+                          Carve Thurisaz Thunder, Isa Frost &amp; Sowilo Sunfire onto weapons.
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
+                  {/* 1c. Clan Shield Crest & Heraldry Studio */}
+                  {onOpenShieldHeraldry && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenShieldHeraldry();
+                      }}
+                      className="group p-3.5 rounded-xl bg-gradient-to-br from-amber-950/70 via-neutral-900 to-neutral-900 border border-amber-500/50 hover:border-amber-400 text-left transition-all shadow-md hover:shadow-amber-500/10 cursor-pointer flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+                          Coat-of-Arms
+                        </span>
+                        <Shield className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
+                          Shield Crest Heraldry
+                        </h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-2">
+                          Paint custom Raven, Fenrir, or Valknut insignias on your 3D shield.
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
+                  {/* 1d. Skaldic Mead-Hall Jukebox */}
+                  {onOpenJukebox && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenJukebox();
+                      }}
+                      className="group p-3.5 rounded-xl bg-gradient-to-br from-purple-950/70 via-neutral-900 to-neutral-900 border border-purple-500/50 hover:border-purple-400 text-left transition-all shadow-md hover:shadow-purple-500/10 cursor-pointer flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/40 text-purple-300 text-[10px] font-extrabold uppercase tracking-wider">
+                          Audio &amp; Shanties
+                        </span>
+                        <Music className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
+                          Skaldic Mead-Hall Jukebox
+                        </h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-2">
+                          Synthesized War Drums, Fjord Sailing strings &amp; campfire mixer.
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
+                  {/* 1e. Ragnarök Battle Pass Season 1 */}
+                  {onOpenBattlePass && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenBattlePass();
+                      }}
+                      className="group p-3.5 rounded-xl bg-gradient-to-br from-amber-950/70 via-neutral-900 to-neutral-900 border border-amber-500/50 hover:border-amber-400 text-left transition-all shadow-md hover:shadow-amber-500/10 cursor-pointer flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+                          Season 1 • 50 Tiers
+                        </span>
+                        <Trophy className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
+                          Ragnarök Battle Pass
+                        </h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-2">
+                          Einherjar &amp; Gold Chieftain tracks, mythic titles &amp; raid XP.
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
+                  {/* 1f. Valhalla VIP Chieftain Club */}
+                  {onOpenVipChieftain && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenVipChieftain();
+                      }}
+                      className="group p-3.5 rounded-xl bg-gradient-to-br from-yellow-950/70 via-neutral-900 to-neutral-900 border border-yellow-500/50 hover:border-yellow-400 text-left transition-all shadow-md hover:shadow-yellow-500/10 cursor-pointer flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded bg-yellow-500/20 border border-yellow-400/40 text-yellow-300 text-[10px] font-extrabold uppercase tracking-wider">
+                          Daily +650 Silver
+                        </span>
+                        <Crown className="w-4 h-4 text-yellow-400 group-hover:scale-110 transition-transform" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-yellow-300 transition-colors">
+                          VIP Valhalla Chieftain
+                        </h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-2">
+                          Daily Sunstone Tribute Chest, Golden Wings &amp; +25% sprint boost.
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
+                  {/* 1g. Support-a-Creator Affiliate Program */}
+                  {onOpenSupportCreator && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenSupportCreator();
+                      }}
+                      className="group p-3.5 rounded-xl bg-gradient-to-br from-red-950/70 via-neutral-900 to-neutral-900 border border-red-500/50 hover:border-red-400 text-left transition-all shadow-md hover:shadow-red-500/10 cursor-pointer flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-300 text-[10px] font-extrabold uppercase tracking-wider">
+                          10% Store Discount
+                        </span>
+                        <Heart className="w-4 h-4 text-red-400 group-hover:scale-110 transition-transform" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-red-300 transition-colors">
+                          Support-a-Chieftain
+                        </h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-2">
+                          Streamer codes, creator rev-share &amp; affiliate gamer tags.
                         </p>
                       </div>
                     </button>

@@ -13,28 +13,28 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 0,
     title: 'Equip Your Axe',
-    instruction: 'Select your Battle Axe from your hotbar to ready your warrior.',
+    instruction: 'Select your Battle Axe from slot [1] on your hotbar to prepare for combat & chopping.',
     icon: 'axe',
     keyHint: 'Press [1] or Tap Slot 1',
   },
   {
     id: 1,
-    title: 'Gather Katfjord Timber',
-    instruction: 'Approach any Pine tree and chop it to gather craft timber.',
+    title: 'Gather Katfjord Timber (Chop)',
+    instruction: 'Approach any Pine tree in the village and Left-Click / Tap to chop timber for crafting.',
     icon: 'tree',
-    keyHint: 'Click / Tap to Chop',
+    keyHint: 'Left-Click / Tap to Chop',
   },
   {
     id: 2,
-    title: 'Raise Your Shield',
-    instruction: 'Brace for combat with your Norse round-shield.',
+    title: 'Raise Shield / Duck & Deflect',
+    instruction: 'Hold Right-Click to raise shield, or press [Ctrl]/[Z] to duck down and deflect boss shockwaves.',
     icon: 'shield',
-    keyHint: 'Right-Click / Hold Block',
+    keyHint: 'Right-Click / [Ctrl] Duck / [F]',
   },
   {
     id: 3,
     title: 'Board Drakkar Warship',
-    instruction: 'Head down to the Katfjord pier and board your longship.',
+    instruction: 'Head down to the Katfjord pier helm and press [E] to board your warship and set sail.',
     icon: 'ship',
     keyHint: 'Press [E] Near Helm',
   },
@@ -43,6 +43,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
 interface InteractiveOnboardingHUDProps {
   currentStep: number;
   onDismiss?: () => void;
+  onRestartTutorial?: () => void;
   isComplete: boolean;
   onClaimReward?: () => void;
 }
@@ -50,6 +51,7 @@ interface InteractiveOnboardingHUDProps {
 export const InteractiveOnboardingHUD: React.FC<InteractiveOnboardingHUDProps> = ({
   currentStep,
   onDismiss,
+  onRestartTutorial,
   isComplete,
   onClaimReward,
 }) => {
@@ -117,14 +119,26 @@ export const InteractiveOnboardingHUD: React.FC<InteractiveOnboardingHUDProps> =
           <span className="flex items-center gap-1 text-emerald-400 font-semibold">
             <Sparkles className="w-3 h-3" /> Reward: +500 Silver &amp; Title
           </span>
-          {onDismiss && (
-            <button
-              onClick={onDismiss}
-              className="text-neutral-500 hover:text-neutral-300 underline cursor-pointer"
-            >
-              Skip Tutorial
-            </button>
-          )}
+          <div className="flex items-center gap-2.5">
+            {onRestartTutorial && (
+              <button
+                type="button"
+                onClick={onRestartTutorial}
+                className="text-amber-400 hover:text-amber-300 underline cursor-pointer"
+              >
+                Reset Steps
+              </button>
+            )}
+            {onDismiss && (
+              <button
+                type="button"
+                onClick={onDismiss}
+                className="text-neutral-500 hover:text-neutral-300 underline cursor-pointer"
+              >
+                Skip Tutorial
+              </button>
+            )}
+          </div>
         </div>
 
       </div>

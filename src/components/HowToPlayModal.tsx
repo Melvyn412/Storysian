@@ -41,6 +41,7 @@ interface HowToPlayModalProps {
       | 'building'
       | 'campaigns'
       | 'conquest'
+      | 'tutorial'
   ) => void;
 }
 
@@ -56,7 +57,8 @@ interface ShortcutItem {
     | 'tactical_wheel'
     | 'armory'
     | 'weather'
-    | 'camera';
+    | 'camera'
+    | 'tutorial';
 }
 
 const MOVEMENT_SHORTCUTS: ShortcutItem[] = [
@@ -74,6 +76,11 @@ const MOVEMENT_SHORTCUTS: ShortcutItem[] = [
     keys: ['SPACE'],
     action: 'High Jump / Thor Leap',
     description: 'Hold Space to leap higher! Tap mid-air for Thor’s Double Leap, or Sprint+Jump to vault high obstacles.',
+  },
+  {
+    keys: ['CTRL', 'Z'],
+    action: 'Crouch / Duck Stance',
+    description: 'Duck down to evade incoming high swings, duck under hazards, and brace with shield.',
   },
   {
     keys: ['SHIFT'],
@@ -340,6 +347,56 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {activeTab === 'features' && (
             <div className="space-y-6">
+              {/* First-Time User Tutorial: Chieftain's Interactive Trial Banner */}
+              <div className="p-4 rounded-xl bg-gradient-to-r from-amber-950/90 via-neutral-900 to-amber-950/60 border-2 border-amber-500/80 shadow-xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-300">
+                      <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
+                      <span>First-Time User Interactive Tutorial · Chieftain's Trial</span>
+                    </div>
+                    <h3 className="text-base sm:text-lg font-black text-white mt-1">
+                      Learn to Move, Duck, Chop Trees &amp; Sail Drakkar
+                    </h3>
+                    <p className="text-xs text-neutral-300 mt-1 max-w-2xl leading-relaxed">
+                      A guided 4-step on-screen HUD trial designed for every first-time player. Teaches you to ready your weapon, chop Katfjord timber, duck &amp; deflect boss shockwaves with your shield, and command the Drakkar warship.
+                    </p>
+                  </div>
+                  {onQuickAction && (
+                    <button
+                      type="button"
+                      onClick={() => onQuickAction('tutorial')}
+                      className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg hover:shadow-amber-400/25 transition cursor-pointer whitespace-nowrap self-start sm:self-center shrink-0"
+                    >
+                      ⚡ Start / Replay Tutorial Now
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3.5 pt-3 border-t border-amber-500/30">
+                  <div className="p-2 rounded bg-neutral-950/70 border border-amber-500/30">
+                    <div className="text-[10px] font-mono font-bold text-amber-400">Step 1: Weapon</div>
+                    <div className="text-xs font-bold text-white mt-0.5">Equip Axe [1]</div>
+                    <div className="text-[10px] text-neutral-400 mt-0.5">Press 1 or tap slot 1</div>
+                  </div>
+                  <div className="p-2 rounded bg-neutral-950/70 border border-emerald-500/30">
+                    <div className="text-[10px] font-mono font-bold text-emerald-400">Step 2: Woodcutting</div>
+                    <div className="text-xs font-bold text-white mt-0.5">Chop Pine [Click]</div>
+                    <div className="text-[10px] text-neutral-400 mt-0.5">Left-click tree to chop</div>
+                  </div>
+                  <div className="p-2 rounded bg-neutral-950/70 border border-sky-500/30">
+                    <div className="text-[10px] font-mono font-bold text-sky-400">Step 3: Defense</div>
+                    <div className="text-xs font-bold text-white mt-0.5">Duck &amp; Block [R-Click/Ctrl]</div>
+                    <div className="text-[10px] text-neutral-400 mt-0.5">Deflect strikes &amp; shockwaves</div>
+                  </div>
+                  <div className="p-2 rounded bg-neutral-950/70 border border-amber-500/30">
+                    <div className="text-[10px] font-mono font-bold text-amber-400">Step 4: Naval</div>
+                    <div className="text-xs font-bold text-white mt-0.5">Board Drakkar [E]</div>
+                    <div className="text-[10px] text-neutral-400 mt-0.5">Mount helm at Katfjord pier</div>
+                  </div>
+                </div>
+              </div>
+
               {/* Quick Navigation Directory Banner */}
               <div className="p-4 rounded-xl bg-gradient-to-r from-amber-950/70 via-neutral-900 to-sky-950/50 border border-amber-500/50 shadow-lg">
                 <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-300">

@@ -860,6 +860,10 @@ class SoundEngine {
     osc.stop(t + 0.38);
   }
 
+  public playCoinJingle() {
+    this.playCoinCollect();
+  }
+
   /**
    * Crisp UI Button Click Chime
    */

@@ -174,6 +174,21 @@ import { validateFirestoreConnection } from './firebase/config';
 import { InteractiveOnboardingHUD } from './components/InteractiveOnboardingHUD';
 import { GlobalCloudLeaderboardModal } from './components/GlobalCloudLeaderboardModal';
 import { VikingStudioPortalModal } from './components/VikingStudioPortalModal';
+import { RuneForgeModal } from './components/RuneForgeModal';
+import { ELDER_FUTHARK_RUNES, RuneDefinition } from './game/RuneForgeConfig';
+import { SunstoneCompassHUD } from './components/SunstoneCompassHUD';
+import { ShieldHeraldryModal, ShieldCrestConfig, DEFAULT_SHIELD_CREST } from './components/ShieldHeraldryModal';
+import { PhotoModeModal, PhotoFilter, AvatarPhotoPose } from './components/PhotoModeModal';
+import { SkaldicJukeboxModal } from './components/SkaldicJukeboxModal';
+import { skaldicJukebox } from './audio/SkaldicJukebox';
+import { RagnarokBattlePassModal } from './components/RagnarokBattlePassModal';
+import { VipChieftainModal } from './components/VipChieftainModal';
+import { SupportCreatorModal } from './components/SupportCreatorModal';
+import {
+  SEASON_1_BATTLE_PASS_TIERS,
+  VIP_CHIEFTAIN_CONFIG,
+  OFFICIAL_CREATORS,
+} from './game/monetizationConfig';
 
 const INITIAL_SKINS: AvatarSkin[] = [
   {
@@ -856,12 +871,427 @@ export default function App() {
   const advanceOnboardingRef = useRef(advanceOnboarding);
   advanceOnboardingRef.current = advanceOnboarding;
 
+  // Launch / Restart 4-Step Interactive Chieftain's Trial Tutorial
+  const handleStartTutorial = useCallback(() => {
+    setOnboardingStep(0);
+    try {
+      localStorage.setItem('viking_onboarding_step', '0');
+    } catch {}
+    setShowLandingPage(false);
+    setShowHowToPlayModal(false);
+    setShowStudioPortal(false);
+    setShowDrakkarOnboarding(false);
+    if (playerRef.current && worldRef.current) {
+      worldRef.current.isShipMounted = false;
+      setStats((prev) => ({ ...prev, isSailing: false }));
+      playerRef.current.position.set(0, 3.24, 20);
+      playerRef.current.velocity.set(0, 0, 0);
+      playerRef.current.group.rotation.y = Math.PI;
+      sound.playWarHorn();
+      addFloatingNumberRef.current(
+        "⚔️ CHIEFTAIN'S TRIAL STARTED! Step 1: Equip Battle Axe [1] & Chop Pine Timber",
+        '#f59e0b',
+        true
+      );
+    }
+  }, []);
+
   // Global Cloud Leaderboard Modal & Cloud Sync Status
   const [showGlobalCloudLeaderboard, setShowGlobalCloudLeaderboard] = useState(false);
   const [cloudSynced, setCloudSynced] = useState(false);
 
   // Storysian Studio Portal & 3D Codex Modal
   const [showStudioPortal, setShowStudioPortal] = useState(false);
+
+  // 1. Elder Futhark Rune Forge State
+  const [showRuneForgeModal, setShowRuneForgeModal] = useState(false);
+  const [activeRune, setActiveRune] = useState<RuneDefinition | null>(() => {
+    try {
+      const saved = localStorage.getItem('viking_active_rune');
+      return saved ? JSON.parse(saved) : ELDER_FUTHARK_RUNES[0];
+    } catch {
+      return ELDER_FUTHARK_RUNES[0];
+    }
+  });
+
+  // 2. Dynamic Day/Night Cycle & Aurora Sunstone State
+  const [showSunstoneHUD, setShowSunstoneHUD] = useState(false);
+  const [timeOfDay, setTimeOfDay] = useState(12.0);
+  const [isAutoCycle, setIsAutoCycle] = useState(false);
+
+  // 3. Custom Clan Shield Crest & Heraldry State
+  const [showShieldHeraldryModal, setShowShieldHeraldryModal] = useState(false);
+  const [shieldCrest, setShieldCrest] = useState<ShieldCrestConfig>(() => {
+    try {
+      const saved = localStorage.getItem('viking_shield_crest');
+      return saved ? JSON.parse(saved) : DEFAULT_SHIELD_CREST;
+    } catch {
+      return DEFAULT_SHIELD_CREST;
+    }
+  });
+
+  // 4. Cinematic Photo Mode State
+  const [showPhotoMode, setShowPhotoMode] = useState(false);
+  const [photoFov, setPhotoFov] = useState(60);
+
+  // 5. Skaldic Mead-Hall Jukebox State
+  const [showSkaldicJukebox, setShowSkaldicJukebox] = useState(false);
+
+  // 6. Ragnarök Season 1 Battle Pass State
+  const [showBattlePassModal, setShowBattlePassModal] = useState(false);
+  const [battlePassXp, setBattlePassXp] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('viking_bp_xp');
+      return saved ? Number(saved) : 320;
+    } catch {
+      return 320;
+    }
+  });
+  const [battlePassLevel, setBattlePassLevel] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('viking_bp_level');
+      return saved ? Number(saved) : 2;
+    } catch {
+      return 2;
+    }
+  });
+  const [hasGoldBattlePass, setHasGoldBattlePass] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('viking_bp_gold') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [claimedFreePassTiers, setClaimedFreePassTiers] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem('viking_bp_claimed_free');
+      return saved ? JSON.parse(saved) : [1];
+    } catch {
+      return [1];
+    }
+  });
+  const [claimedGoldPassTiers, setClaimedGoldPassTiers] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem('viking_bp_claimed_gold');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // 7. Valhalla VIP Chieftain Membership State
+  const [showVipModal, setShowVipModal] = useState(false);
+  const [isVipChieftain, setIsVipChieftain] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('viking_is_vip') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [lastVipTributeClaimTimestamp, setLastVipTributeClaimTimestamp] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('viking_last_vip_tribute');
+      return saved ? Number(saved) : 0;
+    } catch {
+      return 0;
+    }
+  });
+
+  // 8. Support-a-Creator Code State
+  const [showCreatorModal, setShowCreatorModal] = useState(false);
+  const [activeCreatorCode, setActiveCreatorCode] = useState<string>(() => {
+    try {
+      return localStorage.getItem('viking_creator_code') || 'DANNY_VIKING';
+    } catch {
+      return 'DANNY_VIKING';
+    }
+  });
+
+  // Advance Battle Pass XP helper
+  const addBattlePassXp = useCallback((amount: number) => {
+    setBattlePassXp((prevXp) => {
+      const newXp = prevXp + amount;
+      try {
+        localStorage.setItem('viking_bp_xp', String(newXp));
+      } catch {}
+
+      let currentTier = 1;
+      for (const t of SEASON_1_BATTLE_PASS_TIERS) {
+        if (newXp >= t.requiredXp) {
+          currentTier = t.tier;
+        }
+      }
+      setBattlePassLevel((prevLevel) => {
+        if (currentTier > prevLevel) {
+          sound.playVictoryTriumph();
+          addFloatingNumberRef.current(`🏆 BATTLE PASS TIER UP: TIER ${currentTier}!`, '#f59e0b', true);
+          try {
+            localStorage.setItem('viking_bp_level', String(currentTier));
+          } catch {}
+          return currentTier;
+        }
+        return prevLevel;
+      });
+
+      return newXp;
+    });
+  }, []);
+
+  const handleClaimPassTier = useCallback((tierNum: number, isGold: boolean) => {
+    const tierConfig = SEASON_1_BATTLE_PASS_TIERS.find((t) => t.tier === tierNum);
+    if (!tierConfig) return;
+
+    if (isGold) {
+      if (!hasGoldBattlePass || claimedGoldPassTiers.includes(tierNum)) return;
+      const r = tierConfig.goldReward;
+      if (r.type === 'silver' && r.amount) {
+        setStats((prev) => ({ ...prev, silver: prev.silver + r.amount! }));
+      } else if (r.type === 'valor' && r.amount) {
+        setStats((prev) => ({ ...prev, valor: prev.valor + r.amount! }));
+      }
+      setClaimedGoldPassTiers((prev) => {
+        const next = [...prev, tierNum];
+        try {
+          localStorage.setItem('viking_bp_claimed_gold', JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      addFloatingNumberRef.current(`👑 Claimed Gold Tier ${tierNum}: ${r.label}!`, '#fbbf24', true);
+    } else {
+      if (claimedFreePassTiers.includes(tierNum)) return;
+      const r = tierConfig.freeReward;
+      if (r.type === 'silver' && r.amount) {
+        setStats((prev) => ({ ...prev, silver: prev.silver + r.amount! }));
+      } else if (r.type === 'valor' && r.amount) {
+        setStats((prev) => ({ ...prev, valor: prev.valor + r.amount! }));
+      }
+      setClaimedFreePassTiers((prev) => {
+        const next = [...prev, tierNum];
+        try {
+          localStorage.setItem('viking_bp_claimed_free', JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      addFloatingNumberRef.current(`⚔️ Claimed Free Tier ${tierNum}: ${r.label}!`, '#38bdf8', true);
+    }
+  }, [hasGoldBattlePass, claimedFreePassTiers, claimedGoldPassTiers]);
+
+  const handleClaimAllPassRewards = useCallback(() => {
+    SEASON_1_BATTLE_PASS_TIERS.forEach((t) => {
+      if (battlePassLevel >= t.tier) {
+        if (!claimedFreePassTiers.includes(t.tier)) {
+          handleClaimPassTier(t.tier, false);
+        }
+        if (hasGoldBattlePass && !claimedGoldPassTiers.includes(t.tier)) {
+          handleClaimPassTier(t.tier, true);
+        }
+      }
+    });
+  }, [battlePassLevel, claimedFreePassTiers, claimedGoldPassTiers, hasGoldBattlePass, handleClaimPassTier]);
+
+  const handleUnlockGoldPass = useCallback(() => {
+    if (hasGoldBattlePass) return;
+    sound.playVictoryTriumph();
+    setHasGoldBattlePass(true);
+    try {
+      localStorage.setItem('viking_bp_gold', 'true');
+    } catch {}
+    addFloatingNumberRef.current('👑 RAGNARÖK GOLD CHIEFTAIN PASS UNLOCKED!', '#fbbf24', true);
+  }, [hasGoldBattlePass]);
+
+  const handleFastForwardPassTier = useCallback(() => {
+    setStats((prev) => {
+      if (prev.silver < 150) {
+        addFloatingNumberRef.current('⚠️ Need 150 Silver to Fast-Forward Tier', '#ef4444');
+        return prev;
+      }
+      sound.playFanfare();
+      const nextLevel = Math.min(10, battlePassLevel + 1);
+      setBattlePassLevel(nextLevel);
+      try {
+        localStorage.setItem('viking_bp_level', String(nextLevel));
+      } catch {}
+      addFloatingNumberRef.current(`⚡ FAST-FORWARD: ADVANCED TO TIER ${nextLevel}!`, '#f59e0b', true);
+      return { ...prev, silver: prev.silver - 150 };
+    });
+  }, [battlePassLevel]);
+
+  const handleActivateVip = useCallback((method: 'gbp' | 'silver') => {
+    if (method === 'silver') {
+      if (stats.silver < 500) {
+        addFloatingNumberRef.current('⚠️ Need 500 Silver to activate VIP Crown', '#ef4444');
+        return;
+      }
+      setStats((prev) => ({ ...prev, silver: prev.silver - 500 }));
+    }
+    sound.playVictoryTriumph();
+    setIsVipChieftain(true);
+    try {
+      localStorage.setItem('viking_is_vip', 'true');
+    } catch {}
+    if (playerRef.current) {
+      playerRef.current.speedPassMultiplier = 1.25;
+      if (playerRef.current.valkyrieWingsGroup) {
+        playerRef.current.valkyrieWingsGroup.visible = true;
+      }
+    }
+    addFloatingNumberRef.current('👑 VALHALLA CHIEFTAIN VIP CROWN ACTIVATED!', '#fbbf24', true);
+  }, [stats.silver]);
+
+  const handleClaimDailyTribute = useCallback(() => {
+    const now = Date.now();
+    const elapsed = now - lastVipTributeClaimTimestamp;
+    if (elapsed < VIP_CHIEFTAIN_CONFIG.dailyTributeIntervalMs && lastVipTributeClaimTimestamp > 0) {
+      addFloatingNumberRef.current('⏳ Sunstone Tribute is still recharging!', '#f59e0b');
+      return;
+    }
+    sound.playVictoryTriumph();
+    setLastVipTributeClaimTimestamp(now);
+    try {
+      localStorage.setItem('viking_last_vip_tribute', String(now));
+    } catch {}
+    setStats((prev) => ({
+      ...prev,
+      silver: prev.silver + VIP_CHIEFTAIN_CONFIG.dailySilverReward,
+      valor: prev.valor + VIP_CHIEFTAIN_CONFIG.dailyValorReward,
+    }));
+    addFloatingNumberRef.current('☀️ TRIBUTE CLAIMED: +650 Silver & +250 Valor!', '#fbbf24', true);
+  }, [lastVipTributeClaimTimestamp]);
+
+  const handleSelectCreatorCode = useCallback((code: string) => {
+    setActiveCreatorCode(code);
+    try {
+      localStorage.setItem('viking_creator_code', code);
+    } catch {}
+    if (code) {
+      sound.playCoinJingle();
+      addFloatingNumberRef.current(`❤️ Supporting Creator ${code} (10% Store Discount Active)!`, '#ef4444', true);
+    }
+  }, []);
+
+  const handleSocketRune = useCallback((rune: RuneDefinition) => {
+    setStats((prev) => {
+      const cost = rune.silverCost;
+      if (prev.silver < cost && activeRune?.id !== rune.id) return prev;
+      return {
+        ...prev,
+        silver: activeRune?.id === rune.id ? prev.silver : Math.max(0, prev.silver - cost),
+      };
+    });
+    setActiveRune(rune);
+    try {
+      localStorage.setItem('viking_active_rune', JSON.stringify(rune));
+    } catch {}
+    addFloatingNumberRef.current(
+      `✨ Weapon Imbued with ${rune.name} (${rune.element})! ${rune.bonusTitle}`,
+      rune.colorHex,
+      true
+    );
+  }, [activeRune]);
+
+  const handleSetTimeOfDay = useCallback((hour: number) => {
+    setTimeOfDay(hour);
+    if (worldRef.current) {
+      worldRef.current.setTimeOfDay(hour);
+    }
+  }, []);
+
+  const handleToggleAutoCycle = useCallback(() => {
+    setIsAutoCycle((prev) => {
+      const next = !prev;
+      if (worldRef.current) {
+        worldRef.current.isAutoDayNightCycle = next;
+      }
+      return next;
+    });
+  }, []);
+
+  const handleSaveShieldCrest = useCallback((newCrest: ShieldCrestConfig, canvasDataUrl: string) => {
+    setShieldCrest(newCrest);
+    try {
+      localStorage.setItem('viking_shield_crest', JSON.stringify(newCrest));
+    } catch {}
+
+    if (playerRef.current && canvasDataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        const texture = new THREE.CanvasTexture(img);
+        playerRef.current?.shieldGroup.traverse((child) => {
+          if (child instanceof THREE.Mesh && child.geometry instanceof THREE.CylinderGeometry) {
+            child.material = new THREE.MeshStandardMaterial({
+              map: texture,
+              roughness: 0.55,
+              metalness: 0.25,
+            });
+          }
+        });
+      };
+      img.src = canvasDataUrl;
+    }
+
+    addFloatingNumberRef.current(
+      `🛡️ Clan Shield Painted with ${newCrest.insignia.toUpperCase()} Crest!`,
+      newCrest.primaryColor,
+      true
+    );
+  }, []);
+
+  const handleCaptureScreenshot = useCallback((filter: PhotoFilter, showWatermark: boolean, showFrame: boolean) => {
+    if (!worldRef.current) return;
+    try {
+      const webglCanvas = worldRef.current.renderer.domElement;
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = webglCanvas.width;
+      exportCanvas.height = webglCanvas.height;
+      const ctx = exportCanvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.drawImage(webglCanvas, 0, 0);
+
+      if (filter === 'fimbulwinter') {
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.15)';
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      } else if (filter === 'blood_moon') {
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.20)';
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      } else if (filter === 'sepia_odin') {
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      } else if (filter === 'aurora_glow') {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      } else if (filter === 'nordic_noir') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      }
+
+      if (showFrame) {
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+        ctx.lineWidth = 12;
+        ctx.strokeRect(20, 20, exportCanvas.width - 40, exportCanvas.height - 40);
+      }
+
+      if (showWatermark) {
+        ctx.font = 'bold 24px serif';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillText('STORYSIAN VIKING REALM', exportCanvas.width - 40, exportCanvas.height - 55);
+        ctx.font = '16px monospace';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(`${stats.name} · Clan ${stats.clan}`, exportCanvas.width - 40, exportCanvas.height - 32);
+      }
+
+      const link = document.createElement('a');
+      link.download = `viking-realm-snapshot-${Date.now()}.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+
+      sound.playFanfare();
+      addFloatingNumberRef.current('📸 4K Viking Wallpaper Captured & Downloaded!', '#10b981', true);
+    } catch {
+      addFloatingNumberRef.current('📸 Snapshot captured!', '#fbbf24');
+    }
+  }, [stats.name, stats.clan]);
 
   // Firestore Cloud Save Hydration
   useEffect(() => {
@@ -1407,6 +1837,7 @@ export default function App() {
     right: false,
     jump: false,
     sprint: false,
+    crouch: false,
     analogVector: null as { x: number; y: number } | null,
     lookUp: false,
     lookDown: false,
@@ -2480,6 +2911,7 @@ export default function App() {
             addFloatingNumber('💥 BARRICADE SMASHED!', '#facc15', true);
             player.triggerCameraShake(0.45);
             advanceCampaignStep('destroy_barricades', 1);
+            addBattlePassXp(30);
           }
           break;
         }
@@ -2495,9 +2927,30 @@ export default function App() {
                 ARMORY_ITEMS.find((w) => w.id === stats.equippedGear?.weaponId)?.damageBonus || 0;
               const petBonus = pets.find((p) => p.id === activePetId)?.damageBonus || 0;
               const clanBonus = Math.min(50, Math.floor(clanTreasury / 150) * 5);
-              const doubleMult = gamepasses.find((g) => g.id === 'gp_double_rewards')?.owned ? 2 : 1;
               const isCrit = Math.random() < 0.25;
-              const baseDmg = 35 + weaponBonus + petBonus + clanBonus;
+
+              // Active Elder Futhark Rune Enchantment Elemental Bonus
+              let runeBonusDmg = 0;
+              if (activeRune) {
+                if (activeRune.id === 'thurisaz') {
+                  runeBonusDmg = 25;
+                  world.spawnCombatSparks(npc.mesh.position, 'sparks');
+                  addFloatingNumber(`⚡ THURISAZ SHOCK -${runeBonusDmg}!`, '#38bdf8', true);
+                } else if (activeRune.id === 'isa') {
+                  runeBonusDmg = 18;
+                  world.spawnCombatSparks(npc.mesh.position, 'frost');
+                  addFloatingNumber(`❄️ ISA FROSTBITE -${runeBonusDmg}!`, '#67e8f9', true);
+                } else if (activeRune.id === 'sowilo') {
+                  runeBonusDmg = 28;
+                  world.spawnCombatSparks(npc.mesh.position, 'sparks');
+                  addFloatingNumber(`🔥 SOWILO SUNFIRE -${runeBonusDmg}!`, '#f97316', true);
+                } else if (activeRune.id === 'fehu') {
+                  runeBonusDmg = 12;
+                  addFloatingNumber('🪙 FEHU BOUNTY!', '#facc15');
+                }
+              }
+
+              const baseDmg = 35 + weaponBonus + petBonus + clanBonus + runeBonusDmg;
               const finalDmg = isCrit ? Math.round(baseDmg * 1.8) : baseDmg;
 
               if (isCrit) {
@@ -2524,8 +2977,9 @@ export default function App() {
 
               if (isKilled) {
                 unlockBadge('badge_first_blood');
-                const silverGain = (npc.isBoss ? 250 : 50) * doubleMult;
-                const valorGain = (npc.isBoss ? 350 : 80) * doubleMult;
+                const doubleMult = (gamepasses.find((g) => g.id === 'gp_double_rewards')?.owned ? 2 : 1) * (activeRune?.id === 'fehu' ? 1.5 : 1) * (isVipChieftain ? 1.5 : 1);
+                const silverGain = Math.round((npc.isBoss ? 250 : 50) * doubleMult);
+                const valorGain = Math.round((npc.isBoss ? 350 : 80) * doubleMult);
                 setStats((prev) => ({
                   ...prev,
                   silver: prev.silver + silverGain,
@@ -2535,6 +2989,7 @@ export default function App() {
                   prev.map((p) => (p.isSelf ? { ...p, kills: p.kills + 1 } : p))
                 );
                 advanceQuest('raid', 1);
+                addBattlePassXp(npc.isBoss ? 120 : 45);
 
                 if (npc.isBoss) {
                   advanceCampaignStep('slay_boss', 1);
@@ -3674,6 +4129,15 @@ export default function App() {
       }
       if (code === 'ShiftLeft' || code === 'ShiftRight') keysRef.current.sprint = true;
 
+      // Duck / Crouch Stance [Ctrl / Z]
+      if (code === 'ControlLeft' || code === 'ControlRight' || code === 'KeyZ') {
+        keysRef.current.crouch = true;
+        if (playerRef.current) {
+          playerRef.current.isCrouching = true;
+        }
+        advanceOnboardingRef.current(2);
+      }
+
       // Look Up & Around keys (I/J/L and PageUp/PageDown)
       if (code === 'KeyI' || code === 'PageUp') keysRef.current.lookUp = true;
       if (code === 'PageDown') keysRef.current.lookDown = true;
@@ -3851,8 +4315,13 @@ export default function App() {
         handleCloseDrakkarOnboardingRef.current();
       }
 
-      // Pet Trading & Barter Hall Key [F2]
+      // Cinematic Photo Mode Key [F2]
       if (code === 'F2') {
+        setShowPhotoMode((prev) => !prev);
+      }
+
+      // Pet Trading & Barter Hall Key [F9]
+      if (code === 'F9') {
         setShowPetTradingModal((prev) => !prev);
       }
 
@@ -3895,6 +4364,12 @@ export default function App() {
       if (code === 'KeyD' || code === 'ArrowRight') keysRef.current.right = false;
       if (code === 'Space') keysRef.current.jump = false;
       if (code === 'ShiftLeft' || code === 'ShiftRight') keysRef.current.sprint = false;
+      if (code === 'ControlLeft' || code === 'ControlRight' || code === 'KeyZ') {
+        keysRef.current.crouch = false;
+        if (playerRef.current) {
+          playerRef.current.isCrouching = false;
+        }
+      }
       if (code === 'KeyI' || code === 'PageUp') keysRef.current.lookUp = false;
       if (code === 'PageDown') keysRef.current.lookDown = false;
       if (code === 'KeyJ') keysRef.current.lookLeft = false;
@@ -4909,6 +5384,18 @@ export default function App() {
         }}
         onOpenEscMenu={() => setShowEscMenu(true)}
         onToggleBackpack={() => setShowBackpack((prev) => !prev)}
+        onStartTutorial={handleStartTutorial}
+        onOpenRuneForge={() => setShowRuneForgeModal(true)}
+        onOpenShieldHeraldry={() => setShowShieldHeraldryModal(true)}
+        onOpenPhotoMode={() => setShowPhotoMode(true)}
+        onOpenJukebox={() => setShowSkaldicJukebox(true)}
+        onToggleSunstone={() => setShowSunstoneHUD((prev) => !prev)}
+        onOpenBattlePass={() => setShowBattlePassModal(true)}
+        onOpenVipChieftain={() => setShowVipModal(true)}
+        onOpenSupportCreator={() => setShowCreatorModal(true)}
+        isVipChieftain={isVipChieftain}
+        canClaimVipTribute={isVipChieftain && (Date.now() - lastVipTributeClaimTimestamp >= VIP_CHIEFTAIN_CONFIG.dailyTributeIntervalMs || lastVipTributeClaimTimestamp === 0)}
+        battlePassLevel={battlePassLevel}
       />
 
       {/* Young Viking Meadow Sanctuary Floating HUD Bar (Active when inside Meadow Realm or Auto-Wandering) */}
@@ -6300,6 +6787,31 @@ export default function App() {
           setShowLandingPage(false);
           setShowMeadHallModal(true);
         }}
+        onStartTutorial={handleStartTutorial}
+        onOpenRuneForge={() => {
+          setShowLandingPage(false);
+          setShowRuneForgeModal(true);
+        }}
+        onOpenShieldHeraldry={() => {
+          setShowLandingPage(false);
+          setShowShieldHeraldryModal(true);
+        }}
+        onOpenJukebox={() => {
+          setShowLandingPage(false);
+          setShowSkaldicJukebox(true);
+        }}
+        onOpenBattlePass={() => {
+          setShowLandingPage(false);
+          setShowBattlePassModal(true);
+        }}
+        onOpenVipChieftain={() => {
+          setShowLandingPage(false);
+          setShowVipModal(true);
+        }}
+        onOpenSupportCreator={() => {
+          setShowLandingPage(false);
+          setShowCreatorModal(true);
+        }}
         onlinePlayerCount={remotePlayers.length + 1}
       />
 
@@ -6308,7 +6820,9 @@ export default function App() {
         isOpen={showHowToPlayModal}
         onClose={() => setShowHowToPlayModal(false)}
         onQuickAction={(action) => {
-          if (action === 'young_viking') {
+          if (action === 'tutorial') {
+            handleStartTutorial();
+          } else if (action === 'young_viking') {
             if (playerRef.current && worldRef.current) {
               sound.playFanfare();
               worldRef.current.isShipMounted = false;
@@ -7091,6 +7605,7 @@ export default function App() {
       <InteractiveOnboardingHUD
         currentStep={onboardingStep}
         isComplete={onboardingStep >= 4}
+        onRestartTutorial={handleStartTutorial}
         onDismiss={() => {
           setOnboardingStep(4);
           try {
@@ -7117,6 +7632,104 @@ export default function App() {
         onLaunchGame={() => setShowStudioPortal(false)}
         playerName={stats.name}
         playerClan={stats.clan}
+      />
+
+      {/* 28. Elder Futhark Runic Enchantment Forge */}
+      <RuneForgeModal
+        isOpen={showRuneForgeModal}
+        onClose={() => setShowRuneForgeModal(false)}
+        silver={stats.silver}
+        activeRuneId={activeRune?.id || null}
+        onSocketRune={handleSocketRune}
+      />
+
+      {/* 29. Sunstone Compass & Celestial Time of Day Controller */}
+      <SunstoneCompassHUD
+        isOpen={showSunstoneHUD}
+        onClose={() => setShowSunstoneHUD(false)}
+        timeOfDay={timeOfDay}
+        isAutoCycle={isAutoCycle}
+        onSetTimeOfDay={handleSetTimeOfDay}
+        onToggleAutoCycle={handleToggleAutoCycle}
+      />
+
+      {/* 30. Clan Shield Crest & Heraldry Studio */}
+      <ShieldHeraldryModal
+        isOpen={showShieldHeraldryModal}
+        onClose={() => setShowShieldHeraldryModal(false)}
+        currentCrest={shieldCrest}
+        onSaveCrest={handleSaveShieldCrest}
+      />
+
+      {/* 31. Cinematic Photo Mode & 4K Snapshot Studio */}
+      <PhotoModeModal
+        isOpen={showPhotoMode}
+        onClose={() => setShowPhotoMode(false)}
+        playerName={stats.name}
+        playerClan={stats.clan}
+        fov={photoFov}
+        onChangeFov={(newFov) => {
+          setPhotoFov(newFov);
+          if (worldRef.current?.camera) {
+            worldRef.current.camera.fov = newFov;
+            worldRef.current.camera.updateProjectionMatrix();
+          }
+        }}
+        onSelectPose={(pose) => {
+          if (playerRef.current) {
+            if (pose === 'triumph') playerRef.current.playEmote('horn');
+            else if (pose === 'shield_guard') playerRef.current.setBlocking(true);
+            else if (pose === 'roar') playerRef.current.playEmote('warcry');
+            else {
+              playerRef.current.setBlocking(false);
+              playerRef.current.playEmote('idle');
+            }
+          }
+        }}
+        onCaptureScreenshot={handleCaptureScreenshot}
+      />
+
+      {/* 32. Skaldic Mead-Hall Jukebox & Soundscape Studio */}
+      <SkaldicJukeboxModal
+        isOpen={showSkaldicJukebox}
+        onClose={() => setShowSkaldicJukebox(false)}
+      />
+
+      {/* 33. Seasonal Ragnarök Battle Pass (Season 1: Blood of the Einherjar) */}
+      <RagnarokBattlePassModal
+        isOpen={showBattlePassModal}
+        onClose={() => setShowBattlePassModal(false)}
+        silver={stats.silver}
+        valor={stats.valor}
+        currentXp={battlePassXp}
+        currentLevel={battlePassLevel}
+        hasGoldPass={hasGoldBattlePass}
+        claimedFreeTiers={claimedFreePassTiers}
+        claimedGoldTiers={claimedGoldPassTiers}
+        onClaimTier={handleClaimPassTier}
+        onClaimAll={handleClaimAllPassRewards}
+        onUnlockGoldPass={handleUnlockGoldPass}
+        onFastForwardTier={handleFastForwardPassTier}
+      />
+
+      {/* 34. Valhalla VIP Chieftain Crown & Daily Tribute Shrine */}
+      <VipChieftainModal
+        isOpen={showVipModal}
+        onClose={() => setShowVipModal(false)}
+        silver={stats.silver}
+        valor={stats.valor}
+        isVipChieftain={isVipChieftain}
+        lastTributeClaimTimestamp={lastVipTributeClaimTimestamp}
+        onActivateVip={handleActivateVip}
+        onClaimDailyTribute={handleClaimDailyTribute}
+      />
+
+      {/* 35. Support-a-Chieftain & Streamer Affiliate Hub */}
+      <SupportCreatorModal
+        isOpen={showCreatorModal}
+        onClose={() => setShowCreatorModal(false)}
+        activeCode={activeCreatorCode}
+        onSelectCreatorCode={handleSelectCreatorCode}
       />
     </div>
   );

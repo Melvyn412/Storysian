@@ -57,6 +57,12 @@ export interface VikingSaveData {
   unlockedSkinIds: string[];
   modularFortressPieces: ModularFortressPiece[];
   activeCheckpointId?: string;
+  isVipChieftain?: boolean;
+  lastVipTributeClaimTimestamp?: number;
+  battlePassXp?: number;
+  battlePassLevel?: number;
+  hasGoldBattlePass?: boolean;
+  activeCreatorCode?: string;
   settings?: {
     volume?: number;
     mouseSensitivity?: number;

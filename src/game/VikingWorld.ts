@@ -3234,11 +3234,100 @@ export class VikingWorld {
     }
   }
 
+  public timeOfDay: number = 12.0;
+  public isAutoDayNightCycle: boolean = false;
+
+  /**
+   * Set dynamic time of day (0 to 24 hours) with celestial lighting & Aurora Borealis
+   */
+  public setTimeOfDay(hour: number) {
+    this.timeOfDay = Math.max(0, Math.min(24, hour));
+
+    // Sun / Moon orbital position across the sky
+    const theta = (this.timeOfDay / 24) * Math.PI * 2 - Math.PI / 2;
+    if (this.sunLight) {
+      this.sunLight.position.set(
+        Math.cos(theta) * 200,
+        Math.max(20, Math.sin(theta) * 220),
+        Math.sin(theta) * 120
+      );
+    }
+
+    if (this.timeOfDay >= 21 || this.timeOfDay < 5) {
+      // Midnight Aurora Borealis
+      this.targetBgColor.setHex(0x030712);
+      this.targetFogColor.setHex(0x0b132b);
+      this.targetFogDensity = 0.0035;
+      this.targetSunIntensity = 0.75;
+      this.targetSunColor.setHex(0x93c5fd); // Pale silvery moonlight
+      this.targetAmbientIntensity = 0.95;
+      this.targetAmbientColor.setHex(0x1e293b);
+      this.targetHemiIntensity = 0.75;
+      this.targetHemiSkyColor.setHex(0x064e3b); // Emerald Aurora cast
+      this.targetHemiGroundColor.setHex(0x0f172a);
+      if (this.auroraMesh) {
+        this.auroraMesh.visible = true;
+        (this.auroraMesh.material as THREE.MeshBasicMaterial).opacity = 0.92;
+      }
+    } else if (this.timeOfDay >= 5 && this.timeOfDay < 8) {
+      // Golden Dawn
+      this.targetBgColor.setHex(0x78350f);
+      this.targetFogColor.setHex(0x92400e);
+      this.targetFogDensity = 0.004;
+      this.targetSunIntensity = 1.95;
+      this.targetSunColor.setHex(0xfbbf24);
+      this.targetAmbientIntensity = 1.35;
+      this.targetAmbientColor.setHex(0xfef3c7);
+      this.targetHemiIntensity = 0.95;
+      this.targetHemiSkyColor.setHex(0xf59e0b);
+      this.targetHemiGroundColor.setHex(0x451a03);
+      if (this.auroraMesh) {
+        this.auroraMesh.visible = false;
+      }
+    } else if (this.timeOfDay >= 8 && this.timeOfDay < 17) {
+      // High Noon / Daylight
+      this.targetBgColor.setHex(0x87ceeb);
+      this.targetFogColor.setHex(0x9dd6f5);
+      this.targetFogDensity = 0.003;
+      this.targetSunIntensity = 2.4;
+      this.targetSunColor.setHex(0xfffdf5);
+      this.targetAmbientIntensity = 1.65;
+      this.targetAmbientColor.setHex(0xf2f8ff);
+      this.targetHemiIntensity = 1.15;
+      this.targetHemiSkyColor.setHex(0xa8dcff);
+      this.targetHemiGroundColor.setHex(0x788f64);
+      if (this.auroraMesh) {
+        this.auroraMesh.visible = false;
+      }
+    } else {
+      // Crimson / Violet Sunset
+      this.targetBgColor.setHex(0x581c87);
+      this.targetFogColor.setHex(0x7c2d12);
+      this.targetFogDensity = 0.0045;
+      this.targetSunIntensity = 1.75;
+      this.targetSunColor.setHex(0xf97316);
+      this.targetAmbientIntensity = 1.3;
+      this.targetAmbientColor.setHex(0xffedd5);
+      this.targetHemiIntensity = 0.9;
+      this.targetHemiSkyColor.setHex(0xc084fc);
+      this.targetHemiGroundColor.setHex(0x3b0764);
+      if (this.auroraMesh) {
+        this.auroraMesh.visible = true;
+        (this.auroraMesh.material as THREE.MeshBasicMaterial).opacity = 0.45;
+      }
+    }
+  }
+
   /**
    * Update animation loop (weather transition, particles, water, firelights, ship, sail billowing)
    */
   public update(delta: number) {
     const elapsed = this.clock.getElapsedTime();
+
+    if (this.isAutoDayNightCycle) {
+      this.timeOfDay = (this.timeOfDay + delta * 0.12) % 24;
+      this.setTimeOfDay(this.timeOfDay);
+    }
 
     // Smooth weather lighting and atmospheric lerp
     const lerpSpeed = 2.5 * delta;

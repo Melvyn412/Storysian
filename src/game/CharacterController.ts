@@ -39,6 +39,7 @@ export class CharacterController {
   public isGrounded: boolean = true;
   public isRunning: boolean = false;
   public isBlocking: boolean = false;
+  public isCrouching: boolean = false;
   public isAttacking: boolean = false;
   public attackTimer: number = 0;
   public whirlwindTimer: number = 0;
@@ -1356,6 +1357,7 @@ export class CharacterController {
       right: boolean;
       jump: boolean;
       sprint: boolean;
+      crouch?: boolean;
       analogVector?: { x: number; y: number } | null;
       lookUp?: boolean;
       lookDown?: boolean;
@@ -1519,7 +1521,13 @@ export class CharacterController {
         : this.activeMountId === 'mount_war_bear'
         ? 1.45
         : 1.0;
+    if (keys.crouch !== undefined) {
+      this.isCrouching = keys.crouch;
+    }
     let moveSpeed = (keys.sprint ? 14 : 8.5) * mountBoost * this.speedPassMultiplier;
+    if (this.isCrouching) {
+      moveSpeed *= 0.55;
+    }
     if (this.isBerserk) {
       moveSpeed *= 1.45;
     }
@@ -1746,8 +1754,9 @@ export class CharacterController {
         this.rightArm.rotation.x = legAngle * 0.7;
       }
 
-      // Torso slight bobbing
-      this.torsoMesh.position.y = 3.4 + Math.abs(Math.sin(this.walkTime)) * 0.15;
+      // Torso slight bobbing (ducked down when crouching)
+      const baseTorsoY = this.isCrouching ? 2.5 : 3.4;
+      this.torsoMesh.position.y = baseTorsoY + Math.abs(Math.sin(this.walkTime)) * (this.isCrouching ? 0.08 : 0.15);
     } else if (this.isGrounded) {
       // Idle pose
       this.leftLeg.rotation.x = THREE.MathUtils.lerp(this.leftLeg.rotation.x, 0, 10 * delta);
@@ -1756,7 +1765,8 @@ export class CharacterController {
         this.leftArm.rotation.x = THREE.MathUtils.lerp(this.leftArm.rotation.x, 0, 10 * delta);
         this.rightArm.rotation.x = THREE.MathUtils.lerp(this.rightArm.rotation.x, 0, 10 * delta);
       }
-      this.torsoMesh.position.y = THREE.MathUtils.lerp(this.torsoMesh.position.y, 3.4, 8 * delta);
+      const targetTorsoY = this.isCrouching ? 2.5 : 3.4;
+      this.torsoMesh.position.y = THREE.MathUtils.lerp(this.torsoMesh.position.y, targetTorsoY, 12 * delta);
     }
 
     // 4. Action Animations (Attack, Block, Emote)

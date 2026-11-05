@@ -485,6 +485,17 @@ export const GamepassStoreModal: React.FC<GamepassStoreModalProps> = ({
               )}
             </button>
           </div>
+
+          {/* Active Creator Affiliate Code Banner */}
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-950/40 border border-red-500/40 text-xs">
+            <span className="text-red-400 font-bold flex items-center gap-1">
+              <Heart className="w-3.5 h-3.5 text-red-400" /> Creator Code:
+            </span>
+            <span className="font-mono text-neutral-100 font-bold">DANNY_VIKING</span>
+            <span className="text-[10px] uppercase font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              10% OFF Active
+            </span>
+          </div>
         </div>
 
         {/* Content Body */}
