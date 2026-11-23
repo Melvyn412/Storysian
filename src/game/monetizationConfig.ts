@@ -4,7 +4,11 @@
  * 1. Seasonal Ragnarök Battle Pass (Season 1: Blood of the Einherjar)
  * 2. Support-a-Creator & Streamer Affiliate Registry
  * 3. Valhalla VIP Chieftain Subscription & Daily Tribute Shrine
+ * 4. Official Katfjord Discord Community Invite & Reward
  */
+
+export const OFFICIAL_DISCORD_URL = 'https://discord.gg/zFWQbFNrP';
+export const DISCORD_JOIN_SILVER_REWARD = 300;
 
 export interface BattlePassTierReward {
   tier: number;
@@ -74,7 +78,7 @@ export const OFFICIAL_CREATORS: CreatorAffiliate[] = [
   },
   {
     code: 'STORIE_CREATOR',
-    creatorName: 'Storysian Studio Official',
+    creatorName: 'VWC Studio Official',
     platform: 'Community',
     avatarUrl: '👑',
     subscribers: 'Developer Partner',

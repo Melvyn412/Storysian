@@ -41,6 +41,7 @@ import {
   Cloud,
   BookOpen,
   Heart,
+  MessageSquare,
 } from 'lucide-react';
 import { WeatherCondition } from '../types';
 import { sound } from '../audio/soundEngine';
@@ -131,6 +132,9 @@ interface RobloxTopBarProps {
   isVipChieftain?: boolean;
   canClaimVipTribute?: boolean;
   battlePassLevel?: number;
+  discordInviteUrl?: string;
+  hasClaimedDiscordReward?: boolean;
+  onJoinDiscord?: () => void;
 }
 
 export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
@@ -218,6 +222,9 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
   isVipChieftain = false,
   canClaimVipTribute = false,
   battlePassLevel = 1,
+  discordInviteUrl = 'https://discord.gg/zFWQbFNrP',
+  hasClaimedDiscordReward = false,
+  onJoinDiscord,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
@@ -250,10 +257,11 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
 
           <h1 className="flex items-center gap-1.5 shrink-0 whitespace-nowrap m-0 p-0 text-inherit font-normal">
             <span className="font-extrabold tracking-wide text-amber-400 font-['Cinzel',serif] text-xs sm:text-base drop-shadow whitespace-nowrap leading-normal">
-              STORYSIAN
+              <span className="hidden xl:inline">VIKING WAR COUNCIL</span>
+              <span className="xl:hidden">VWC</span>
             </span>
-            <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-red-700 text-red-100 rounded tracking-wider uppercase whitespace-nowrap shrink-0">
-              RAIDS
+            <span className="inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-red-700 text-red-100 rounded tracking-wider uppercase whitespace-nowrap shrink-0">
+              NORTHERN FURY
             </span>
           </h1>
 
@@ -426,13 +434,33 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
           {onOpenSupportCreator && (
             <button
               onClick={onOpenSupportCreator}
-              className="hidden xl:flex items-center gap-1 px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-red-300 border border-red-500/40 text-xs font-bold transition cursor-pointer shrink-0"
+              className="hidden xl:flex items-center gap-1 px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-red-300 border border-red-500/40 text-xs font-bold transition cursor-pointer shrink-0 whitespace-nowrap"
               title="Support a Streamer / Creator & Get 10% Store Discount"
             >
               <Heart className="w-3.5 h-3.5 text-red-400 shrink-0" />
               <span>Creator</span>
             </button>
           )}
+
+          {/* 9. Official Katfjord Discord Community Button */}
+          <a
+            href={discordInviteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onJoinDiscord?.()}
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 border border-indigo-500/60 text-xs font-bold transition cursor-pointer shrink-0 whitespace-nowrap"
+            title={
+              hasClaimedDiscordReward
+                ? 'Join Official Katfjord Discord Community'
+                : 'Join Official Katfjord Discord & Claim +300 Free Silver'
+            }
+          >
+            <MessageSquare className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <span>Discord</span>
+            {!hasClaimedDiscordReward && (
+              <span className="text-[10px] font-mono text-amber-300">+300</span>
+            )}
+          </a>
 
           {/* Mobile Quick Menu Hamburger Button (Always visible on mobile < md right next to War Council) */}
           <button
@@ -914,7 +942,7 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
                     ? 'bg-amber-500 text-black font-extrabold'
                     : 'bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-amber-500/30'
                 }`}
-                title="Storysian Studio Portal & 3D Codex (PWA / Press Kit / Clan Bulletins)"
+                title="VWC Studio Portal & 3D Codex (PWA / Press Kit / Clan Bulletins)"
               >
                 <BookOpen className="w-4 h-4 text-amber-400" />
                 <span className="hidden xl:inline text-[10px] font-bold">Studio Hub</span>
@@ -1210,9 +1238,24 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
                 className="flex items-center gap-2 p-2 bg-neutral-900/90 hover:bg-neutral-800 rounded-xl border border-red-500/40 text-left text-xs font-bold text-red-300 cursor-pointer"
               >
                 <Heart className="w-4 h-4 text-red-400 shrink-0" />
-                <span>❤️ Creator Code</span>
+                <span>Creator Code</span>
               </button>
             )}
+
+            {/* Official Discord Mobile Link */}
+            <a
+              href={discordInviteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                onJoinDiscord?.();
+                setShowMobileMenu(false);
+              }}
+              className="flex items-center gap-2 p-2 bg-indigo-950/90 hover:bg-indigo-900 rounded-xl border border-indigo-500/50 text-left text-xs font-bold text-indigo-200 cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4 text-indigo-400 shrink-0" />
+              <span>{hasClaimedDiscordReward ? 'Official Discord' : 'Discord (+300 🪙)'}</span>
+            </a>
 
             {/* Armory Button */}
             {onToggleArmory && (

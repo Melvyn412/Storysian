@@ -405,7 +405,7 @@ export const RobloxEscMenu: React.FC<RobloxEscMenuProps> = ({
         {/* Footer */}
         <div className="px-5 py-3 bg-[#111214] border-t border-neutral-800 flex items-center justify-between text-[11px] text-neutral-400">
           <span>Press <kbd className="bg-neutral-800 px-1.5 py-0.5 rounded text-neutral-200">Esc</kbd> to resume</span>
-          <span className="font-semibold text-neutral-300">Storysian: Katfjord Realm</span>
+          <span className="font-semibold text-neutral-300">Viking War Council: Northern Fury</span>
         </div>
       </div>
     </div>

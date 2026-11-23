@@ -130,7 +130,7 @@ export const MultiplayerModal: React.FC<MultiplayerModalProps> = ({
   if (!isOpen) return null;
 
   const totalOnline = remotePlayers.length + 1;
-  const shareUrl = `${window.location.origin}/STORYSIAN-VIKING-WAR-COUNCIL.AI.STUDIO?room=${encodeURIComponent(roomId)}`;
+  const shareUrl = `${window.location.origin}/VWC-NORTHERN-FURY?room=${encodeURIComponent(roomId)}`;
   const cleanCustomHost = customDomain
     .trim()
     .replace(/^https?:\/\//i, '')
@@ -160,7 +160,7 @@ export const MultiplayerModal: React.FC<MultiplayerModalProps> = ({
             <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-400 font-medium">
               <Radio className="w-3.5 h-3.5 animate-pulse" />
               <span className="font-bold text-amber-400 tracking-wide">
-                STORYSIAN VIKING WAR COUNCIL.AI.STUDIO
+                VIKING WAR COUNCIL: NORTHERN FURY
               </span>
               <span aria-hidden="true">·</span>
               <span>
@@ -278,7 +278,7 @@ export const MultiplayerModal: React.FC<MultiplayerModalProps> = ({
                       // ignore storage error
                     }
                   }}
-                  placeholder="e.g. storysian-viking-war-council.com"
+                  placeholder="e.g. vwc-northern-fury.com"
                   className="w-64 px-3 py-1.5 rounded-lg bg-neutral-950 border border-neutral-700 text-white text-xs focus:outline-none focus:border-amber-400"
                 />
               </div>

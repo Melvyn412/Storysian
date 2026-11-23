@@ -1,5 +1,5 @@
-// Viking Realm Service Worker for PWA Offline Caching
-const CACHE_NAME = 'viking-realm-cache-v1';
+// Viking War Council: Northern Fury Service Worker for PWA Offline Caching
+const CACHE_NAME = 'vwc-northern-fury-cache-v2';
 const PRECACHE_URLS = [
   '/',
   '/manifest.json',
@@ -30,9 +30,35 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Ignore WebSocket & Firebase API requests
   const url = event.request.url;
-  if (url.includes('/ws/') || url.includes('firestore.googleapis.com') || url.includes('identitytoolkit')) {
+  if (url.includes('/ws/') || url.includes('/api/') || url.includes('firestore.googleapis.com') || url.includes('identitytoolkit')) {
+    return;
+  }
+
+  const isDocumentOrCode =
+    event.request.mode === 'navigate' ||
+    event.request.headers.get('accept')?.includes('text/html') ||
+    url.endsWith('.js') ||
+    url.endsWith('.tsx') ||
+    url.endsWith('.ts') ||
+    url.endsWith('.css') ||
+    url.endsWith('/manifest.json');
+
+  if (isDocumentOrCode) {
+    // Network-first so rebrands, headers, and code updates never serve stale cache
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const toCache = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, toCache);
+            });
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/')))
+    );
     return;
   }
 
@@ -48,10 +74,6 @@ self.addEventListener('fetch', (event) => {
           cache.put(event.request, toCache);
         });
         return response;
-      }).catch(() => {
-        if (event.request.headers.get('accept')?.includes('text/html')) {
-          return caches.match('/');
-        }
       });
     })
   );

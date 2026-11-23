@@ -272,7 +272,7 @@ export const VikingStudioPortalModal: React.FC<VikingStudioPortalModalProps> = (
 
   const pressReleaseText = `
 FOR IMMEDIATE RELEASE:
-STORYSIAN VIKING WAR COUNCIL: 3D NORSE REALM
+VIKING WAR COUNCIL: NORTHERN FURY (VWC)
 A next-generation browser & PWA open-world sandbox RPG bringing real-time multi-crew Drakkar naval sieges, Gerstner ocean physics, Thor's storm tempests, and co-op world bosses to the web with zero install required.
 
 KEY FEATURES:
@@ -335,9 +335,9 @@ PRESS INQUIRIES: studiobuildai123@gmail.com
             </div>
             <div>
               <h1 className="text-base sm:text-lg font-bold text-white font-serif tracking-wide flex items-center gap-2">
-                Storysian Viking War Council
+                Viking War Council: Northern Fury
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
-                  Studio Portal v2.6
+                  VWC Hub v2.6
                 </span>
               </h1>
               <p className="text-xs text-neutral-400">
@@ -655,7 +655,7 @@ PRESS INQUIRIES: studiobuildai123@gmail.com
                   Progressive Web App (PWA) 1-Click Install
                 </h3>
                 <p className="text-xs text-neutral-400 max-w-md mx-auto">
-                  Install Viking Realm directly onto your PC, Mac, Android, or iOS home screen. Runs in borderless native fullscreen with offline asset caching.
+                  Install VWC: Northern Fury directly onto your PC, Mac, Android, or iOS home screen. Runs in borderless native fullscreen with offline asset caching.
                 </p>
               </div>
 
@@ -663,7 +663,7 @@ PRESS INQUIRIES: studiobuildai123@gmail.com
               <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-6 text-center space-y-4">
                 {isAppInstalled ? (
                   <div className="flex items-center justify-center gap-2 text-emerald-400 font-bold text-sm">
-                    <CheckCircle2 className="w-5 h-5" /> Viking Realm is already installed on this device!
+                    <CheckCircle2 className="w-5 h-5" /> VWC: Northern Fury is already installed on this device!
                   </div>
                 ) : isInstallable ? (
                   <div className="space-y-3">
@@ -674,7 +674,7 @@ PRESS INQUIRIES: studiobuildai123@gmail.com
                       onClick={handleInstallClick}
                       className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black font-extrabold text-sm shadow-xl shadow-emerald-500/20 transition cursor-pointer"
                     >
-                      Install Viking Realm to Desktop / Phone 📱
+                      Install VWC: Northern Fury to Desktop / Phone 📱
                     </button>
                   </div>
                 ) : (
@@ -866,7 +866,7 @@ PRESS INQUIRIES: studiobuildai123@gmail.com
         {/* Footer */}
         <div className="px-6 py-3 bg-neutral-900 border-t border-neutral-800 flex items-center justify-between text-xs">
           <span className="text-neutral-400">
-            Powered by <strong>Storysian WebGL &amp; Google Cloud Firestore</strong>
+            Powered by <strong>VWC WebGL Engine &amp; Google Cloud Firestore</strong>
           </span>
 
           <button

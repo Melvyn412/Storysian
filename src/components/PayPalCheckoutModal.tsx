@@ -36,7 +36,7 @@ export const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
   const [paymentMethod, setPaymentMethod] = useState<
     'PayPal Wallet' | 'PayPal Debit/Credit Card' | 'PayPal Express'
   >('PayPal Wallet');
-  const [payerEmail, setPayerEmail] = useState('jarl.warrior@storysian.com');
+  const [payerEmail, setPayerEmail] = useState('jarl.warrior@vikingwarcouncil.com');
   const [payerName, setPayerName] = useState('Ragnar Katfjord');
   const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8891');
   const [cardExpiry, setCardExpiry] = useState('09/29');
@@ -98,7 +98,7 @@ export const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
         body: JSON.stringify({
           orderId,
           skuId: item.skuId,
-          payerEmail: payerEmail.trim() || 'viking.jarl@storysian.realm',
+          payerEmail: payerEmail.trim() || 'viking.jarl@vikingwarcouncil.com',
           payerName: payerName.trim() || 'Katfjord Jarl',
           paymentMethod,
         }),
@@ -122,7 +122,7 @@ export const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
         itemName: item.name,
         amountUsd: item.priceUsd,
         currency: 'USD',
-        payerEmail: payerEmail.trim() || 'viking.jarl@storysian.realm',
+        payerEmail: payerEmail.trim() || 'viking.jarl@vikingwarcouncil.com',
         payerName: payerName.trim() || 'Katfjord Jarl',
         paymentMethod,
         status: 'COMPLETED',
@@ -158,7 +158,7 @@ export const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-sky-200 flex items-center gap-1">
-                <Lock className="w-3 h-3" /> Merchant: Storysian Norse Realms
+                <Lock className="w-3 h-3" /> Merchant: Viking War Council: Northern Fury
               </p>
             </div>
           </div>
@@ -418,7 +418,7 @@ export const PayPalCheckoutModal: React.FC<PayPalCheckoutModalProps> = ({
                 <p className="text-[11px] text-center text-neutral-400 flex items-center justify-center gap-1.5">
                   <Lock className="w-3 h-3 text-emerald-400" />
                   <span>
-                    Instant server-verified delivery to your Storysian account
+                    Instant server-verified delivery to your VWC: Northern Fury account
                   </span>
                 </p>
               </div>

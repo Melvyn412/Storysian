@@ -410,7 +410,7 @@ async function startServer() {
       currency: 'GBP',
       currencySymbol: '£',
       isDemo: !isConfigured,
-      merchantName: 'Storysian Raids Royal Mint',
+      merchantName: 'VWC: Northern Fury Royal Mint',
     });
   });
 
@@ -448,8 +448,8 @@ async function startServer() {
               intent: 'CAPTURE',
               purchase_units: [
                 {
-                  reference_id: itemId || 'storysian_gbp_pack',
-                  description: itemName || 'Storysian GBP Treasury Pack',
+                  reference_id: itemId || 'vwc_gbp_pack',
+                  description: itemName || 'VWC: Northern Fury GBP Treasury Pack',
                   amount: {
                     currency_code: 'GBP',
                     value: formattedValue,
@@ -483,8 +483,8 @@ async function startServer() {
         intent: 'CAPTURE',
         purchase_units: [
           {
-            reference_id: itemId || 'storysian_gbp_pack',
-            description: itemName || 'Storysian GBP Treasury Pack',
+            reference_id: itemId || 'vwc_gbp_pack',
+            description: itemName || 'VWC: Northern Fury GBP Treasury Pack',
             amount: {
               currency_code: 'GBP',
               value: formattedValue,
@@ -1374,7 +1374,7 @@ async function startServer() {
   });
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Storysian Multiplayer & PayPal GBP server listening on http://0.0.0.0:${PORT}`);
+    console.log(`Viking War Council: Northern Fury Multiplayer & PayPal GBP server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

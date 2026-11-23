@@ -98,7 +98,7 @@ export const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
           {showWatermark && (
             <div className="self-end text-right bg-neutral-950/80 backdrop-blur-sm border border-amber-500/40 px-3.5 py-1.5 rounded-xl shadow-lg">
               <div className="text-[11px] font-black text-amber-300 font-serif tracking-wider">
-                STORYSIAN VIKING REALM
+                VWC: NORTHERN FURY
               </div>
               <div className="text-[9px] text-neutral-300 font-mono">
                 {playerName} · Clan {playerClan}

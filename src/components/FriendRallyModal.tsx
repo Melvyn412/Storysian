@@ -40,7 +40,7 @@ export const FriendRallyModal: React.FC<FriendRallyModalProps> = ({
     playerName
   )}&clan=${encodeURIComponent(clan)}&station=${stationPreference}`;
 
-  const discordText = `⚔️ **JOIN MY VIKING CREW IN VIKING REALM!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${rallyUrl}`;
+  const discordText = `⚔️ **JOIN MY CREW IN VIKING WAR COUNCIL: NORTHERN FURY!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${rallyUrl}`;
 
   const getShareLink = () => {
     const cgLink = crazyGamesService.getInviteLink({
@@ -61,7 +61,7 @@ export const FriendRallyModal: React.FC<FriendRallyModalProps> = ({
 
   const handleCopyDiscord = () => {
     const link = getShareLink();
-    const customDiscordText = `⚔️ **JOIN MY VIKING CREW IN VIKING REALM!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${link}`;
+    const customDiscordText = `⚔️ **JOIN MY CREW IN VIKING WAR COUNCIL: NORTHERN FURY!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${link}`;
     navigator.clipboard.writeText(customDiscordText);
     sound.playButtonClick();
     setCopiedDiscord(true);
@@ -169,8 +169,16 @@ export const FriendRallyModal: React.FC<FriendRallyModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 bg-neutral-900/60 border-t border-neutral-800 flex items-center justify-between text-xs text-neutral-400">
-          <span>Zero downloads required — friends join instantly in their phone or browser</span>
+        <div className="px-6 py-3 bg-neutral-900/60 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+          <a
+            href="https://discord.gg/zFWQbFNrP"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-indigo-300 hover:text-indigo-200 font-semibold transition"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Open Official Katfjord Discord</span>
+          </a>
           <button onClick={onClose} className="hover:text-white transition cursor-pointer">
             Close [Esc]
           </button>

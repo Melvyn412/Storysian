@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('[Viking Realm] Uncaught error caught by ErrorBoundary:', error, errorInfo);
+    console.error('[VWC: Northern Fury] Uncaught error caught by ErrorBoundary:', error, errorInfo);
   }
 
   public render() {
@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
             Valhalla Gateway Re-syncing
           </h1>
           <p className="text-sm text-neutral-400 max-w-md mb-6">
-            The Viking Realm encountered a temporary connection or display sync event.
+            Viking War Council: Northern Fury encountered a temporary connection or display sync event.
           </p>
           <button
             onClick={() => window.location.reload()}

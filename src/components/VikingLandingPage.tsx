@@ -41,6 +41,7 @@ import {
   UtensilsCrossed,
   Music,
   Heart,
+  MessageSquare,
 } from 'lucide-react';
 import {
   BattleScenario,
@@ -97,6 +98,9 @@ interface VikingLandingPageProps {
   onOpenBattlePass?: () => void;
   onOpenVipChieftain?: () => void;
   onOpenSupportCreator?: () => void;
+  discordInviteUrl?: string;
+  hasClaimedDiscordReward?: boolean;
+  onJoinDiscord?: () => void;
   onlinePlayerCount?: number;
 }
 
@@ -144,6 +148,9 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
   onOpenBattlePass,
   onOpenVipChieftain,
   onOpenSupportCreator,
+  discordInviteUrl = 'https://discord.gg/zFWQbFNrP',
+  hasClaimedDiscordReward = false,
+  onJoinDiscord,
   onlinePlayerCount = 1,
 }) => {
   const [selectedScenarioId, setSelectedScenarioId] = useState<BattleId>('frostfang_siege');
@@ -230,10 +237,10 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
                 id="war-council-heading"
                 className="text-base sm:text-lg font-bold tracking-tight text-amber-400 font-['Cinzel',serif] whitespace-nowrap"
               >
-                STORYSIAN VIKING WAR COUNCIL
+                VIKING WAR COUNCIL
               </span>
               <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-amber-800 text-amber-100 rounded tracking-wider uppercase whitespace-nowrap shrink-0">
-                .AI.STUDIO
+                NORTHERN FURY
               </span>
             </div>
           </div>
@@ -295,7 +302,7 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
               <button
                 onClick={onOpenStudioHub}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-neutral-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition cursor-pointer shrink-0"
-                title="Open Storysian Studio Hub, 3D Model Codex, Press Kit & PWA Install"
+                title="Open VWC Studio Hub, 3D Model Codex, Press Kit & PWA Install"
               >
                 <BookOpen className="w-4 h-4 text-black" />
                 <span className="font-serif font-black">🏛️ Studio Hub</span>
@@ -703,6 +710,30 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
                       </div>
                     </button>
                   )}
+
+                  {/* 1h. Official Katfjord Discord Community */}
+                  <a
+                    href={discordInviteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      onJoinDiscord?.();
+                    }}
+                    className="group p-3.5 rounded-xl bg-gradient-to-br from-indigo-950/75 via-neutral-900 to-neutral-900 border border-indigo-500/60 hover:border-indigo-400 text-left transition-all shadow-md hover:shadow-indigo-500/15 cursor-pointer flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+                      <span>{hasClaimedDiscordReward ? 'Community Hall' : '+300 Free Silver'}</span>
+                      <MessageSquare className="w-4 h-4 text-indigo-400 group-hover:scale-110 transition-transform" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-white group-hover:text-indigo-200 transition-colors">
+                        Official Katfjord Discord
+                      </h4>
+                      <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-2">
+                        Join clans, share 4K snapshots, find co-op raid crews &amp; claim loot.
+                      </p>
+                    </div>
+                  </a>
 
                   {/* 2. Young Viking Forager Meadow Realm */}
                   {onOpenYoungVikingRealm && (

@@ -63,6 +63,7 @@ export interface VikingSaveData {
   battlePassLevel?: number;
   hasGoldBattlePass?: boolean;
   activeCreatorCode?: string;
+  hasClaimedDiscordReward?: boolean;
   settings?: {
     volume?: number;
     mouseSensitivity?: number;

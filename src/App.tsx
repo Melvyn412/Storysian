@@ -188,6 +188,8 @@ import {
   SEASON_1_BATTLE_PASS_TIERS,
   VIP_CHIEFTAIN_CONFIG,
   OFFICIAL_CREATORS,
+  OFFICIAL_DISCORD_URL,
+  DISCORD_JOIN_SILVER_REWARD,
 } from './game/monetizationConfig';
 
 const INITIAL_SKINS: AvatarSkin[] = [
@@ -736,12 +738,12 @@ export default function App() {
   useEffect(() => {
     try {
       const url = new URL(window.location.href);
-      url.pathname = '/STORYSIAN-VIKING-WAR-COUNCIL.AI.STUDIO';
+      url.pathname = '/VWC-NORTHERN-FURY';
       if (roomId) {
         url.searchParams.set('room', roomId);
       }
-      window.history.replaceState({}, 'STORYSIAN VIKING WAR COUNCIL.AI.STUDIO', url.toString());
-      document.title = 'STORYSIAN VIKING WAR COUNCIL.AI.STUDIO';
+      window.history.replaceState({}, 'Viking War Council: Northern Fury', url.toString());
+      document.title = 'Viking War Council: Northern Fury';
     } catch {
       // Ignore history errors in restricted contexts
     }
@@ -1169,6 +1171,37 @@ export default function App() {
     }
   }, []);
 
+  // 9. Official Katfjord Discord Community Join & +300 Silver Reward
+  const [hasClaimedDiscordReward, setHasClaimedDiscordReward] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('viking_discord_reward_claimed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleJoinDiscord = useCallback(() => {
+    if (!hasClaimedDiscordReward) {
+      setHasClaimedDiscordReward(true);
+      try {
+        localStorage.setItem('viking_discord_reward_claimed', 'true');
+      } catch {}
+      sound.playVictoryTriumph();
+      setStats((prev) => ({
+        ...prev,
+        silver: prev.silver + DISCORD_JOIN_SILVER_REWARD,
+      }));
+      addBattlePassXp(100);
+      addFloatingNumberRef.current(
+        `💬 Joined Official Katfjord Discord! +${DISCORD_JOIN_SILVER_REWARD} Silver & +100 Season XP!`,
+        '#818cf8',
+        true
+      );
+    } else {
+      sound.playButtonClick();
+    }
+  }, [hasClaimedDiscordReward, addBattlePassXp]);
+
   const handleSocketRune = useCallback((rune: RuneDefinition) => {
     setStats((prev) => {
       const cost = rune.silverCost;
@@ -1275,14 +1308,14 @@ export default function App() {
         ctx.font = 'bold 24px serif';
         ctx.textAlign = 'right';
         ctx.fillStyle = '#f59e0b';
-        ctx.fillText('STORYSIAN VIKING REALM', exportCanvas.width - 40, exportCanvas.height - 55);
+        ctx.fillText('VWC: NORTHERN FURY', exportCanvas.width - 40, exportCanvas.height - 55);
         ctx.font = '16px monospace';
         ctx.fillStyle = '#cbd5e1';
         ctx.fillText(`${stats.name} · Clan ${stats.clan}`, exportCanvas.width - 40, exportCanvas.height - 32);
       }
 
       const link = document.createElement('a');
-      link.download = `viking-realm-snapshot-${Date.now()}.png`;
+      link.download = `vwc-northern-fury-snapshot-${Date.now()}.png`;
       link.href = exportCanvas.toDataURL('image/png');
       link.click();
 
@@ -1365,6 +1398,9 @@ export default function App() {
     }
     if (saved.hasGoldSagaPass) {
       setHasGoldSagaPass(true);
+    }
+    if (saved.hasClaimedDiscordReward) {
+      setHasClaimedDiscordReward(true);
     }
     if (saved.ownedGamepassIds?.length) {
       setGamepasses((prev) =>
@@ -1512,6 +1548,7 @@ export default function App() {
           unlockedSkinIds: unlockedSkinList,
           modularFortressPieces,
           activeCheckpointId: checkpointMgrRef.current?.activeCheckpointId,
+          hasClaimedDiscordReward,
           settings: {
             volume: audioVolume,
             mouseSensitivity,
@@ -1528,6 +1565,7 @@ export default function App() {
     gamepasses,
     sagaTiers,
     hasGoldSagaPass,
+    hasClaimedDiscordReward,
     pets,
     activePetId,
     petEvolutions,
@@ -1581,7 +1619,7 @@ export default function App() {
     {
       id: 'm1',
       sender: 'System',
-      text: 'Welcome to Storysian! Equip your Battle Axe [1] and speak with Jarl Erik.',
+      text: 'Welcome to Viking War Council: Northern Fury! Equip your Battle Axe [1] and speak with Jarl Erik.',
       isSystem: true,
       time: '12:00',
     },
@@ -5396,6 +5434,9 @@ export default function App() {
         isVipChieftain={isVipChieftain}
         canClaimVipTribute={isVipChieftain && (Date.now() - lastVipTributeClaimTimestamp >= VIP_CHIEFTAIN_CONFIG.dailyTributeIntervalMs || lastVipTributeClaimTimestamp === 0)}
         battlePassLevel={battlePassLevel}
+        discordInviteUrl={OFFICIAL_DISCORD_URL}
+        hasClaimedDiscordReward={hasClaimedDiscordReward}
+        onJoinDiscord={handleJoinDiscord}
       />
 
       {/* Young Viking Meadow Sanctuary Floating HUD Bar (Active when inside Meadow Realm or Auto-Wandering) */}
@@ -5497,7 +5538,7 @@ export default function App() {
       <button
         onClick={() => setShowStudioPortal(true)}
         className="fixed top-14 right-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-neutral-950/90 hover:bg-neutral-900 border border-amber-500/70 text-amber-300 text-xs font-black shadow-2xl backdrop-blur-md transition hover:scale-105 cursor-pointer"
-        title="Open Storysian Studio Hub (3D Model Codex, Press Kit, PWA Install & Clan Noticeboard)"
+        title="Open VWC Studio Hub (3D Model Codex, Press Kit, PWA Install & Clan Noticeboard)"
       >
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
         <span>🏛️ Studio Hub &amp; 3D Codex</span>
@@ -6322,9 +6363,9 @@ export default function App() {
         onSwitchRoom={(newRoom) => {
           setRoomId(newRoom);
           const url = new URL(window.location.href);
-          url.pathname = '/STORYSIAN-VIKING-WAR-COUNCIL.AI.STUDIO';
+          url.pathname = '/VWC-NORTHERN-FURY';
           url.searchParams.set('room', newRoom);
-          window.history.replaceState({}, 'STORYSIAN VIKING WAR COUNCIL.AI.STUDIO', url.toString());
+          window.history.replaceState({}, 'Viking War Council: Northern Fury', url.toString());
           if (newRoom === 'young-viking-meadow' && playerRef.current && worldRef.current) {
             worldRef.current.isShipMounted = false;
             setStats((prev) => ({ ...prev, isSailing: false }));
@@ -6812,6 +6853,9 @@ export default function App() {
           setShowLandingPage(false);
           setShowCreatorModal(true);
         }}
+        discordInviteUrl={OFFICIAL_DISCORD_URL}
+        hasClaimedDiscordReward={hasClaimedDiscordReward}
+        onJoinDiscord={handleJoinDiscord}
         onlinePlayerCount={remotePlayers.length + 1}
       />
 
