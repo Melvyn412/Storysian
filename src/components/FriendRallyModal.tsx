@@ -40,7 +40,7 @@ export const FriendRallyModal: React.FC<FriendRallyModalProps> = ({
     playerName
   )}&clan=${encodeURIComponent(clan)}&station=${stationPreference}`;
 
-  const discordText = `⚔️ **JOIN MY CREW IN VIKING WAR COUNCIL: NORTHERN FURY!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${rallyUrl}`;
+  const discordText = `⚔️ **JOIN MY CREW IN STORYSIAN'S VIKING WAR COUNCIL: NORTHERN FURY!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${rallyUrl}`;
 
   const getShareLink = () => {
     const cgLink = crazyGamesService.getInviteLink({
@@ -61,7 +61,7 @@ export const FriendRallyModal: React.FC<FriendRallyModalProps> = ({
 
   const handleCopyDiscord = () => {
     const link = getShareLink();
-    const customDiscordText = `⚔️ **JOIN MY CREW IN VIKING WAR COUNCIL: NORTHERN FURY!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${link}`;
+    const customDiscordText = `⚔️ **JOIN MY CREW IN STORYSIAN'S VIKING WAR COUNCIL: NORTHERN FURY!** 🌊\nChieftain **${playerName}** has rallied a Drakkar armada! Click the link below to instantly spawn directly onto my warship deck (zero install, runs in browser):\n👉 ${link}`;
     navigator.clipboard.writeText(customDiscordText);
     sound.playButtonClick();
     setCopiedDiscord(true);

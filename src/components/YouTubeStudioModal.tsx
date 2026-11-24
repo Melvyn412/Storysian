@@ -626,7 +626,7 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
                     onClick={() =>
                       handleCopy(
                         'desc',
-                        `Welcome to Viking War Council: Northern Fury (VWC)! Today we sail the high-seas on a custom Drakkar warship, hatch 12 mythical companion beasts, barter with players at Katfjord Pet Trading Post, and lay siege to the Saxon coastal fortress with Frost Ballistas!\n\nPLAY THE GAME HERE: https://storysian.com/\nDownload on Itch.io: https://itch.io/\n\nTIMESTAMPS:\n0:00 - Launching the Drakkar Longship into the Fjord\n3:15 - Katfjord Village Tycoon & Mead Hall Feast\n7:40 - Unlocking Rarest Mythic Dragon & Pet Barter Post\n12:20 - 6-Ship Armada Fleet Rally\n16:45 - Epic Saxon Fortress Siege & Frost Ballista Battle\n21:10 - Niflheim Underworld Frost Dragon Boss Raid!\n\n#VikingWarCouncil #NorthernFury #VWC #Gaming #IndieGame #MultiplayerSandbox`
+                        `Welcome to Storysian Presents: Viking War Council: Northern Fury (VWC)! Today we sail the high-seas on a custom Drakkar warship, hatch 12 mythical companion beasts, barter with players at Katfjord Pet Trading Post, and lay siege to the Saxon coastal fortress with Frost Ballistas!\n\nPLAY THE GAME HERE: https://storysian.com/\nDownload on Itch.io: https://itch.io/\n\nTIMESTAMPS:\n0:00 - Launching the Drakkar Longship into the Fjord\n3:15 - Katfjord Village Tycoon & Mead Hall Feast\n7:40 - Unlocking Rarest Mythic Dragon & Pet Barter Post\n12:20 - 6-Ship Armada Fleet Rally\n16:45 - Epic Saxon Fortress Siege & Frost Ballista Battle\n21:10 - Niflheim Underworld Frost Dragon Boss Raid!\n\n#Storysian #VikingWarCouncil #NorthernFury #VWC #Gaming #IndieGame #MultiplayerSandbox`
                       )
                     }
                     className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold flex items-center gap-1 cursor-pointer transition"
@@ -638,7 +638,7 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
                 <textarea
                   readOnly
                   rows={6}
-                  value={`Welcome to Viking War Council: Northern Fury (VWC)! Today we sail the high-seas on a custom Drakkar warship, hatch 12 mythical companion beasts, barter with players at Katfjord Pet Trading Post, and lay siege to the Saxon coastal fortress with Frost Ballistas!\n\nPLAY THE GAME HERE: https://storysian.com/\nDownload on Itch.io: https://itch.io/\n\nTIMESTAMPS:\n0:00 - Launching the Drakkar Longship into the Fjord\n3:15 - Katfjord Village Tycoon & Mead Hall Feast\n7:40 - Unlocking Rarest Mythic Dragon & Pet Barter Post\n12:20 - 6-Ship Armada Fleet Rally\n16:45 - Epic Saxon Fortress Siege & Frost Ballista Battle\n21:10 - Niflheim Underworld Frost Dragon Boss Raid!\n\n#VikingWarCouncil #NorthernFury #VWC #Gaming #IndieGame #MultiplayerSandbox`}
+                  value={`Welcome to Storysian Presents: Viking War Council: Northern Fury (VWC)! Today we sail the high-seas on a custom Drakkar warship, hatch 12 mythical companion beasts, barter with players at Katfjord Pet Trading Post, and lay siege to the Saxon coastal fortress with Frost Ballistas!\n\nPLAY THE GAME HERE: https://storysian.com/\nDownload on Itch.io: https://itch.io/\n\nTIMESTAMPS:\n0:00 - Launching the Drakkar Longship into the Fjord\n3:15 - Katfjord Village Tycoon & Mead Hall Feast\n7:40 - Unlocking Rarest Mythic Dragon & Pet Barter Post\n12:20 - 6-Ship Armada Fleet Rally\n16:45 - Epic Saxon Fortress Siege & Frost Ballista Battle\n21:10 - Niflheim Underworld Frost Dragon Boss Raid!\n\n#Storysian #VikingWarCouncil #NorthernFury #VWC #Gaming #IndieGame #MultiplayerSandbox`}
                   className="w-full p-2.5 bg-neutral-950 rounded-lg text-xs font-mono text-neutral-300 border border-neutral-800 resize-none focus:outline-none"
                 />
               </div>
@@ -651,7 +651,7 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
                     onClick={() =>
                       handleCopy(
                         'tags',
-                        'viking war council, northern fury, vwc, viking game, drakkar sailing, pet trading, indie game 2026, webgl game, norse rpg, dragon boss raid, tycoon game'
+                        'storysian, viking war council, northern fury, vwc, viking game, drakkar sailing, pet trading, indie game 2026, webgl game, norse rpg, dragon boss raid, tycoon game'
                       )
                     }
                     className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold flex items-center gap-1 cursor-pointer transition"
@@ -661,7 +661,7 @@ export const YouTubeStudioModal: React.FC<YouTubeStudioModalProps> = ({
                   </button>
                 </div>
                 <div className="p-2.5 bg-neutral-950 rounded-lg text-xs font-mono text-neutral-400 border border-neutral-800">
-                  viking war council, northern fury, vwc, viking game, drakkar sailing, pet trading, indie game 2026, webgl game, norse rpg, dragon boss raid, tycoon game
+                  storysian, viking war council, northern fury, vwc, viking game, drakkar sailing, pet trading, indie game 2026, webgl game, norse rpg, dragon boss raid, tycoon game
                 </div>
               </div>
             </div>

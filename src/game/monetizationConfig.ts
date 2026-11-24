@@ -78,7 +78,7 @@ export const OFFICIAL_CREATORS: CreatorAffiliate[] = [
   },
   {
     code: 'STORIE_CREATOR',
-    creatorName: 'VWC Studio Official',
+    creatorName: 'Storysian Studio Official',
     platform: 'Community',
     avatarUrl: '👑',
     subscribers: 'Developer Partner',

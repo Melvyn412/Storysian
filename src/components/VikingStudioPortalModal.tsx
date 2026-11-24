@@ -272,7 +272,7 @@ export const VikingStudioPortalModal: React.FC<VikingStudioPortalModalProps> = (
 
   const pressReleaseText = `
 FOR IMMEDIATE RELEASE:
-VIKING WAR COUNCIL: NORTHERN FURY (VWC)
+STORYSIAN PRESENTS: VIKING WAR COUNCIL: NORTHERN FURY (VWC)
 A next-generation browser & PWA open-world sandbox RPG bringing real-time multi-crew Drakkar naval sieges, Gerstner ocean physics, Thor's storm tempests, and co-op world bosses to the web with zero install required.
 
 KEY FEATURES:
@@ -334,14 +334,17 @@ PRESS INQUIRIES: studiobuildai123@gmail.com
               ⚔️
             </div>
             <div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400/90">
+                Storysian Presents
+              </div>
               <h1 className="text-base sm:text-lg font-bold text-white font-serif tracking-wide flex items-center gap-2">
                 Viking War Council: Northern Fury
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
-                  VWC Hub v2.6
+                  Storysian Hub v2.6
                 </span>
               </h1>
               <p className="text-xs text-neutral-400">
-                Official Developer Hub, 3D Asset Codex &amp; Creator Platform
+                Official Storysian Studio Hub, 3D Asset Codex &amp; Creator Platform
               </p>
             </div>
           </div>

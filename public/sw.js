@@ -1,5 +1,5 @@
-// Viking War Council: Northern Fury Service Worker for PWA Offline Caching
-const CACHE_NAME = 'vwc-northern-fury-cache-v2';
+// Storysian Presents: Viking War Council: Northern Fury Service Worker
+const CACHE_NAME = 'vwc-northern-fury-cache-v3';
 const PRECACHE_URLS = [
   '/',
   '/manifest.json',

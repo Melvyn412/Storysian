@@ -742,8 +742,8 @@ export default function App() {
       if (roomId) {
         url.searchParams.set('room', roomId);
       }
-      window.history.replaceState({}, 'Viking War Council: Northern Fury', url.toString());
-      document.title = 'Viking War Council: Northern Fury';
+      window.history.replaceState({}, 'Storysian Presents Viking War Council: Northern Fury', url.toString());
+      document.title = 'Storysian Presents Viking War Council: Northern Fury';
     } catch {
       // Ignore history errors in restricted contexts
     }
@@ -1305,10 +1305,13 @@ export default function App() {
       }
 
       if (showWatermark) {
-        ctx.font = 'bold 24px serif';
+        ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'right';
+        ctx.fillStyle = '#a3a3a3';
+        ctx.fillText('STORYSIAN PRESENTS', exportCanvas.width - 40, exportCanvas.height - 84);
+        ctx.font = 'bold 24px serif';
         ctx.fillStyle = '#f59e0b';
-        ctx.fillText('VWC: NORTHERN FURY', exportCanvas.width - 40, exportCanvas.height - 55);
+        ctx.fillText('VIKING WAR COUNCIL: NORTHERN FURY', exportCanvas.width - 40, exportCanvas.height - 55);
         ctx.font = '16px monospace';
         ctx.fillStyle = '#cbd5e1';
         ctx.fillText(`${stats.name} · Clan ${stats.clan}`, exportCanvas.width - 40, exportCanvas.height - 32);
@@ -6365,7 +6368,7 @@ export default function App() {
           const url = new URL(window.location.href);
           url.pathname = '/VWC-NORTHERN-FURY';
           url.searchParams.set('room', newRoom);
-          window.history.replaceState({}, 'Viking War Council: Northern Fury', url.toString());
+          window.history.replaceState({}, 'Storysian Presents Viking War Council: Northern Fury', url.toString());
           if (newRoom === 'young-viking-meadow' && playerRef.current && worldRef.current) {
             worldRef.current.isShipMounted = false;
             setStats((prev) => ({ ...prev, isSailing: false }));

@@ -255,13 +255,18 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
             </div>
           </div>
 
-          <h1 className="flex items-center gap-1.5 shrink-0 whitespace-nowrap m-0 p-0 text-inherit font-normal">
-            <span className="font-extrabold tracking-wide text-amber-400 font-['Cinzel',serif] text-xs sm:text-base drop-shadow whitespace-nowrap leading-normal">
-              <span className="hidden xl:inline">VIKING WAR COUNCIL</span>
-              <span className="xl:hidden">VWC</span>
+          <h1 className="flex flex-col justify-center shrink-0 whitespace-nowrap m-0 p-0 text-inherit font-normal leading-none">
+            <span className="hidden sm:block text-[8px] font-bold uppercase tracking-[0.2em] text-neutral-400 mb-0.5">
+              Storysian Presents
             </span>
-            <span className="inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-red-700 text-red-100 rounded tracking-wider uppercase whitespace-nowrap shrink-0">
-              NORTHERN FURY
+            <span className="flex items-center gap-1.5">
+              <span className="font-extrabold tracking-wide text-amber-400 font-['Cinzel',serif] text-xs sm:text-sm drop-shadow whitespace-nowrap leading-none">
+                <span className="hidden xl:inline">VIKING WAR COUNCIL</span>
+                <span className="xl:hidden">VWC</span>
+              </span>
+              <span className="inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-red-700 text-red-100 rounded tracking-wider uppercase whitespace-nowrap shrink-0 leading-none">
+                NORTHERN FURY
+              </span>
             </span>
           </h1>
 

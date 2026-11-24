@@ -232,16 +232,21 @@ export const VikingLandingPage: React.FC<VikingLandingPageProps> = ({
             <div className="w-8 h-8 rounded-lg bg-amber-950/60 border border-amber-600/50 flex items-center justify-center text-amber-400">
               <Compass className="w-4 h-4" />
             </div>
-            <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-              <span
-                id="war-council-heading"
-                className="text-base sm:text-lg font-bold tracking-tight text-amber-400 font-['Cinzel',serif] whitespace-nowrap"
-              >
-                VIKING WAR COUNCIL
+            <div className="flex flex-col justify-center leading-none shrink-0">
+              <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-neutral-400 whitespace-nowrap">
+                Storysian Presents
               </span>
-              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-amber-800 text-amber-100 rounded tracking-wider uppercase whitespace-nowrap shrink-0">
-                NORTHERN FURY
-              </span>
+              <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap mt-0.5">
+                <span
+                  id="war-council-heading"
+                  className="text-base sm:text-lg font-bold tracking-tight text-amber-400 font-['Cinzel',serif] whitespace-nowrap leading-tight"
+                >
+                  VIKING WAR COUNCIL
+                </span>
+                <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-amber-800 text-amber-100 rounded tracking-wider uppercase whitespace-nowrap shrink-0">
+                  NORTHERN FURY
+                </span>
+              </div>
             </div>
           </div>
 
