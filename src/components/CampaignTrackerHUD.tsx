@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
-import { Swords, CheckCircle2, Circle, ChevronDown, ChevronUp, Flag, Sparkles } from 'lucide-react';
+import { Swords, CheckCircle2, Circle, ChevronDown, ChevronUp, Flag, Sparkles, X } from 'lucide-react';
 import { ActiveCampaignState } from '../types';
 
 interface CampaignTrackerHUDProps {
   campaign: ActiveCampaignState;
   onAbandonCampaign: () => void;
+  onClose?: () => void;
 }
 
 export const CampaignTrackerHUD: React.FC<CampaignTrackerHUDProps> = ({
   campaign,
   onAbandonCampaign,
+  onClose,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -41,13 +43,24 @@ export const CampaignTrackerHUD: React.FC<CampaignTrackerHUDProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-neutral-200 transition shrink-0 cursor-pointer"
-            title={isCollapsed ? 'Expand objectives' : 'Collapse objectives'}
-          >
-            {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => setIsCollapsed(!isCollapsed)}
+              className="p-1 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-neutral-200 transition cursor-pointer"
+              title={isCollapsed ? 'Expand objectives' : 'Collapse objectives'}
+            >
+              {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+            </button>
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="p-1 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-white transition cursor-pointer"
+                title="Hide Campaign Tracker Window"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Content Body */}

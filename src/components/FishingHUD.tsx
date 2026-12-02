@@ -1,5 +1,5 @@
 import React from 'react';
-import { Fish, Waves, AlertTriangle, Sparkles, Anchor, Flame, Coins, RotateCcw } from 'lucide-react';
+import { Fish, Waves, AlertTriangle, Sparkles, Anchor, Flame, Coins, RotateCcw, X } from 'lucide-react';
 import { FishingState } from '../types';
 
 interface FishingHUDProps {
@@ -12,6 +12,7 @@ interface FishingHUDProps {
   onReleaseTension: () => void;
   onOpenModal: () => void;
   onTeleportPier: () => void;
+  onClose?: () => void;
 }
 
 export const FishingHUD: React.FC<FishingHUDProps> = ({
@@ -24,6 +25,7 @@ export const FishingHUD: React.FC<FishingHUDProps> = ({
   onReleaseTension,
   onOpenModal,
   onTeleportPier,
+  onClose,
 }) => {
   if (!isVisible) return null;
 
@@ -54,13 +56,24 @@ export const FishingHUD: React.FC<FishingHUDProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={onOpenModal}
-            className="px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-[10px] font-bold text-sky-300 hover:text-white flex items-center gap-1 transition cursor-pointer"
-            title="Open Fish Creel & Bestiary [K]"
-          >
-            <span>Creel [K]</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={onOpenModal}
+              className="px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-[10px] font-bold text-sky-300 hover:text-white flex items-center gap-1 transition cursor-pointer"
+              title="Open Fish Creel & Bestiary [K]"
+            >
+              <span>Creel [K]</span>
+            </button>
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="p-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition cursor-pointer"
+                title="Close Fishing HUD"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* State Content */}

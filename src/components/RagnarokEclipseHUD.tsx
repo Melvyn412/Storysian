@@ -9,6 +9,7 @@ import {
   Clock,
   Swords,
   CheckCircle,
+  X,
 } from 'lucide-react';
 import { RagnarokEclipseEventState } from '../types';
 import { sound } from '../audio/soundEngine';
@@ -18,6 +19,7 @@ interface RagnarokEclipseHUDProps {
   onAttackInvader: () => void;
   onClaimSurvivorBounty: () => void;
   onTriggerEclipseEvent: () => void;
+  onClose?: () => void;
 }
 
 export const RagnarokEclipseHUD: React.FC<RagnarokEclipseHUDProps> = ({
@@ -25,10 +27,11 @@ export const RagnarokEclipseHUD: React.FC<RagnarokEclipseHUDProps> = ({
   onAttackInvader,
   onClaimSurvivorBounty,
   onTriggerEclipseEvent,
+  onClose,
 }) => {
   if (!eventState.isActive) {
     return (
-      <div className="fixed top-16 right-4 z-30 pointer-events-auto">
+      <div className="fixed top-16 right-4 z-30 pointer-events-auto flex items-center gap-1">
         <button
           onClick={() => {
             sound.playThunder();
@@ -40,6 +43,15 @@ export const RagnarokEclipseHUD: React.FC<RagnarokEclipseHUDProps> = ({
           <Moon className="w-3.5 h-3.5 text-red-400 fill-red-400 animate-pulse" />
           <span>Summon Ragnarök Eclipse</span>
         </button>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-xl bg-neutral-950/90 hover:bg-neutral-800 text-neutral-400 hover:text-white border border-red-500/40 shadow-lg cursor-pointer transition"
+            title="Hide Ragnarök Eclipse Button"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
     );
   }
@@ -74,9 +86,20 @@ export const RagnarokEclipseHUD: React.FC<RagnarokEclipseHUDProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-red-300 bg-red-950/80 px-2.5 py-1 rounded-lg border border-red-500/40">
-            <Clock className="w-3.5 h-3.5" />
-            {formatSeconds(eventState.timeRemainingSeconds)}
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-red-300 bg-red-950/80 px-2.5 py-1 rounded-lg border border-red-500/40">
+              <Clock className="w-3.5 h-3.5" />
+              {formatSeconds(eventState.timeRemainingSeconds)}
+            </div>
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="p-1.5 rounded-lg bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-red-500/40 transition cursor-pointer"
+                title="Close Ragnarök Eclipse Window"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 

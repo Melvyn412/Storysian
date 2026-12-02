@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Flame, Snowflake, Crosshair, Award } from 'lucide-react';
+import { Target, Flame, Snowflake, Crosshair, Award, X } from 'lucide-react';
 import { ArrowType, TargetScoreRecord } from '../types';
 import { ARROW_TYPES } from '../game/robloxFeaturesConfig';
 
@@ -11,6 +11,7 @@ interface ArcheryHUDProps {
   totalScore: number;
   recentScore: TargetScoreRecord | null;
   onShootArrow: () => void;
+  onClose?: () => void;
 }
 
 export const ArcheryHUD: React.FC<ArcheryHUDProps> = ({
@@ -21,6 +22,7 @@ export const ArcheryHUD: React.FC<ArcheryHUDProps> = ({
   totalScore,
   recentScore,
   onShootArrow,
+  onClose,
 }) => {
   if (!isVisible) return null;
 
@@ -47,9 +49,20 @@ export const ArcheryHUD: React.FC<ArcheryHUDProps> = ({
               <Target className="w-4 h-4" />
               <span>Norse Archery Range</span>
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-300 font-bold">
-              <Award className="w-3.5 h-3.5 text-amber-400" />
-              <span>{totalScore} Pts</span>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-300 font-bold">
+                <Award className="w-3.5 h-3.5 text-amber-400" />
+                <span>{totalScore} Pts</span>
+              </div>
+              {onClose && (
+                <button
+                  onClick={onClose}
+                  className="p-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition cursor-pointer"
+                  title="Close Archery HUD"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           </div>
 

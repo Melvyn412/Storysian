@@ -35,6 +35,7 @@ interface RobloxEscMenuProps {
   onTogglePerfStats: () => void;
   currentCheckpointName: string;
   onOpenHowToPlay?: () => void;
+  onCloseAllWindows?: () => void;
 }
 
 export const RobloxEscMenu: React.FC<RobloxEscMenuProps> = ({
@@ -54,6 +55,7 @@ export const RobloxEscMenu: React.FC<RobloxEscMenuProps> = ({
   onTogglePerfStats,
   currentCheckpointName,
   onOpenHowToPlay,
+  onCloseAllWindows,
 }) => {
   const [activeTab, setActiveTab] = useState<'game' | 'settings' | 'help'>('game');
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -231,6 +233,20 @@ export const RobloxEscMenu: React.FC<RobloxEscMenuProps> = ({
                 <Play className="w-4 h-4 fill-current" />
                 Resume Game
               </button>
+
+              {/* Close All Windows & Clean Screen */}
+              {onCloseAllWindows && (
+                <button
+                  onClick={() => {
+                    onCloseAllWindows();
+                    onClose();
+                  }}
+                  className="w-full py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 text-amber-300 font-bold rounded-xl text-sm border border-amber-500/40 flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                  Close All Open Windows [F10]
+                </button>
+              )}
 
               {/* Reset Character */}
               <button

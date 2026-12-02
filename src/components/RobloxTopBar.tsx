@@ -42,6 +42,7 @@ import {
   BookOpen,
   Heart,
   MessageSquare,
+  Eye,
 } from 'lucide-react';
 import { WeatherCondition } from '../types';
 import { sound } from '../audio/soundEngine';
@@ -135,6 +136,9 @@ interface RobloxTopBarProps {
   discordInviteUrl?: string;
   hasClaimedDiscordReward?: boolean;
   onJoinDiscord?: () => void;
+  onCloseAllWindows?: () => void;
+  onRestoreHud?: () => void;
+  allWindowsClosed?: boolean;
 }
 
 export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
@@ -225,6 +229,9 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
   discordInviteUrl = 'https://discord.gg/zFWQbFNrP',
   hasClaimedDiscordReward = false,
   onJoinDiscord,
+  onCloseAllWindows,
+  onRestoreHud,
+  allWindowsClosed = false,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
@@ -340,6 +347,42 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
             <Swords className="w-3.5 h-3.5 shrink-0" />
             <span className="text-[11px] sm:text-xs">War Council</span>
           </button>
+
+          {/* 1-Click Close All Windows / Restore HUD Toggle (Always visible while playing) */}
+          {onCloseAllWindows && (
+            <button
+              onClick={() => {
+                if (allWindowsClosed && onRestoreHud) {
+                  onRestoreHud();
+                } else {
+                  onCloseAllWindows();
+                }
+                setShowMobileMenu(false);
+              }}
+              className={`flex items-center gap-1 px-2 py-1.5 sm:py-1 rounded transition text-xs font-bold shrink-0 cursor-pointer border ${
+                allWindowsClosed
+                  ? 'bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border-emerald-500/60'
+                  : 'bg-neutral-800 hover:bg-red-950/90 text-neutral-200 hover:text-red-200 border-neutral-600 hover:border-red-500/60'
+              }`}
+              title={
+                allWindowsClosed
+                  ? 'Restore Gameplay Windows & HUD [F10]'
+                  : 'Close All Open Windows & Floating Panels [F10]'
+              }
+            >
+              {allWindowsClosed ? (
+                <>
+                  <Eye className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="text-[11px] sm:text-xs whitespace-nowrap">Show HUD</span>
+                </>
+              ) : (
+                <>
+                  <X className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                  <span className="text-[11px] sm:text-xs whitespace-nowrap">Close All</span>
+                </>
+              )}
+            </button>
+          )}
 
           {/* 1. Elder Futhark Runic Forge Button */}
           {onOpenRuneForge && (
@@ -1605,6 +1648,28 @@ export const RobloxTopBar: React.FC<RobloxTopBarProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 pt-1 border-t border-neutral-800">
+            {/* Close All Windows / Restore HUD */}
+            {onCloseAllWindows && (
+              <button
+                onClick={() => {
+                  if (allWindowsClosed && onRestoreHud) {
+                    onRestoreHud();
+                  } else {
+                    onCloseAllWindows();
+                  }
+                  setShowMobileMenu(false);
+                }}
+                className={`flex-1 py-1.5 rounded-lg text-xs font-bold text-center flex items-center justify-center gap-1 border cursor-pointer ${
+                  allWindowsClosed
+                    ? 'bg-emerald-950/80 hover:bg-emerald-900 border-emerald-600/60 text-emerald-200'
+                    : 'bg-neutral-800 hover:bg-red-950/80 border-neutral-700 text-neutral-200'
+                }`}
+              >
+                {allWindowsClosed ? <Eye className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5 text-red-400" />}
+                <span>{allWindowsClosed ? 'Show HUD' : 'Close All'}</span>
+              </button>
+            )}
+
             {/* Respawn Button */}
             <button
               onClick={() => {

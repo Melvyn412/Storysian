@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crosshair, Zap, Snowflake, Compass, Radio, Skull, TreePine, HelpCircle, Eye, ZoomIn, ZoomOut } from 'lucide-react';
+import { Crosshair, Zap, Snowflake, Compass, Radio, Skull, TreePine, HelpCircle, Eye, ZoomIn, ZoomOut, X } from 'lucide-react';
 import { WEAPON_SKILLS } from '../game/robloxFeaturesConfig';
 
 interface RadarBlip {
@@ -10,6 +10,8 @@ interface RadarBlip {
 }
 
 interface RadarMinimapHUDProps {
+  isVisible?: boolean;
+  onClose?: () => void;
   playerX: number;
   playerZ: number;
   cameraYaw: number;
@@ -29,6 +31,8 @@ interface RadarMinimapHUDProps {
 }
 
 export const RadarMinimapHUD: React.FC<RadarMinimapHUDProps> = ({
+  isVisible = true,
+  onClose,
   playerX,
   playerZ,
   cameraYaw,
@@ -46,6 +50,8 @@ export const RadarMinimapHUD: React.FC<RadarMinimapHUDProps> = ({
   cameraMode = 'third_person',
   onCycleCameraMode,
 }) => {
+  if (!isVisible) return null;
+
   const RADAR_RANGE = 140;
   const RADAR_RADIUS_PX = 46;
 
@@ -54,6 +60,15 @@ export const RadarMinimapHUD: React.FC<RadarMinimapHUDProps> = ({
       {/* 1. Top-Right Interactive Radar Minimap & Shift-Lock Toggle */}
       <div className="absolute top-14 right-3 z-25 hidden sm:flex flex-col items-end gap-2 select-none pointer-events-auto">
         <div className="relative w-28 h-28 rounded-full bg-neutral-950/85 backdrop-blur-md border-2 border-neutral-700/90 shadow-2xl overflow-hidden flex items-center justify-center">
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="absolute top-1.5 right-1.5 z-20 w-5 h-5 rounded-full bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-700 text-neutral-400 hover:text-white flex items-center justify-center cursor-pointer transition"
+              title="Close Radar & Side HUD"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
           {/* Concentric Radar Rings */}
           <div className="w-18 h-18 rounded-full border border-neutral-800/80 pointer-events-none" />
           <div className="w-9 h-9 rounded-full border border-neutral-800/80 pointer-events-none" />

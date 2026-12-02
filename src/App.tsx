@@ -5,6 +5,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
+import { X } from 'lucide-react';
 import { VikingWorld, WeatherCondition } from './game/VikingWorld';
 import { CharacterController } from './game/CharacterController';
 import { NPCManager } from './game/NPCManager';
@@ -1009,6 +1010,171 @@ export default function App() {
     }
   });
 
+  // 9. Individual Floating Gameplay HUD Panel Visibility States (Can close individually or all at once)
+  const [showRadarHud, setShowRadarHud] = useState(true);
+  const [showChatHud, setShowChatHud] = useState(true);
+  const [showStudioPill, setShowStudioPill] = useState(true);
+  const [showRagnarokHud, setShowRagnarokHud] = useState(true);
+  const [showControlsBar, setShowControlsBar] = useState(true);
+  const [showBattleIndicator, setShowBattleIndicator] = useState(true);
+  const [showMeadowBar, setShowMeadowBar] = useState(true);
+  const [showShipHud, setShowShipHud] = useState(true);
+  const [showFishingHud, setShowFishingHud] = useState(true);
+  const [showCampaignTracker, setShowCampaignTracker] = useState(true);
+
+  useEffect(() => {
+    if (stats.isSailing) {
+      setShowShipHud(true);
+    }
+  }, [stats.isSailing]);
+
+  const closeAllModals = useCallback(() => {
+    setShowLandingPage(false);
+    setShowArmory(false);
+    setShowVictoryModal(false);
+    setShowLeaderboard(false);
+    setShowQuests(false);
+    setShowCustomizer(false);
+    setShowEmotes(false);
+    setShowGamepasses(false);
+    setShowPetsModal(false);
+    setShowPetTradingModal(false);
+    setShowScreenshotsModal(false);
+    setShowYouTubeStudio(false);
+    setShowDrakkarCrewHUD(false);
+    setShowRagnarokEclipseHUD(false);
+    setShowPetFusionModal(false);
+    setShowModularFortressHUD(false);
+    setShowSkaldRhythmModal(false);
+    setShowFriendRallyModal(false);
+    setShowTycoonModal(false);
+    setShowClanModal(false);
+    setShowMultiplayerModal(false);
+    setShowTacticalWheel(false);
+    setShowYoungVikingModal(false);
+    setShowHowToPlayModal(false);
+    setShowFishingModal(false);
+    setShowArcheryHUD(false);
+    setShowBuildingHUD(false);
+    setShowConquestHUD(false);
+    setShowSaxonRaidHUD(false);
+    setShowGhostShipHUD(false);
+    setShowMaelstromHUD(false);
+    setShowHolmgangModal(false);
+    setShowMeadHallModal(false);
+    setShowEscMenu(false);
+    setShowBackpack(false);
+    setIsReviveModalOpen(false);
+    setShowGlobalCloudLeaderboard(false);
+    setShowStudioPortal(false);
+    setShowRuneForgeModal(false);
+    setShowSunstoneHUD(false);
+    setShowShieldHeraldryModal(false);
+    setShowPhotoMode(false);
+    setShowSkaldicJukebox(false);
+    setShowBattlePassModal(false);
+    setShowVipModal(false);
+    setShowCreatorModal(false);
+    setShowDrakkarOnboarding(false);
+    setIncomingTradeNotice(null);
+    handleCloseDrakkarOnboardingRef.current();
+  }, []);
+
+  const closeAllWindows = useCallback(() => {
+    closeAllModals();
+    setShowRadarHud(false);
+    setShowChatHud(false);
+    setShowStudioPill(false);
+    setShowRagnarokHud(false);
+    setShowControlsBar(false);
+    setShowBattleIndicator(false);
+    setShowMeadowBar(false);
+    setShowShipHud(false);
+    setShowFishingHud(false);
+    setShowCampaignTracker(false);
+    setShowPerfStats(false);
+    setOnboardingStep(4);
+    try {
+      localStorage.setItem('viking_onboarding_step', '4');
+    } catch {}
+    addFloatingNumberRef.current('🧹 All windows closed — Fullscreen gameplay active!', '#38bdf8', true);
+  }, [closeAllModals]);
+
+  const restoreAllHudWindows = useCallback(() => {
+    setShowRadarHud(true);
+    setShowChatHud(true);
+    setShowStudioPill(true);
+    setShowRagnarokHud(true);
+    setShowControlsBar(true);
+    setShowBattleIndicator(true);
+    setShowMeadowBar(true);
+    setShowShipHud(true);
+    setShowFishingHud(true);
+    setShowCampaignTracker(true);
+    addFloatingNumberRef.current('👁️ Gameplay HUD restored!', '#10b981', true);
+  }, []);
+
+  const hasAnyModalOpen =
+    showLandingPage ||
+    showArmory ||
+    showVictoryModal ||
+    showLeaderboard ||
+    showQuests ||
+    showCustomizer ||
+    showEmotes ||
+    showGamepasses ||
+    showPetsModal ||
+    showPetTradingModal ||
+    showScreenshotsModal ||
+    showYouTubeStudio ||
+    showDrakkarCrewHUD ||
+    showRagnarokEclipseHUD ||
+    showPetFusionModal ||
+    showModularFortressHUD ||
+    showSkaldRhythmModal ||
+    showFriendRallyModal ||
+    showTycoonModal ||
+    showClanModal ||
+    showMultiplayerModal ||
+    showTacticalWheel ||
+    showYoungVikingModal ||
+    showHowToPlayModal ||
+    showFishingModal ||
+    showArcheryHUD ||
+    showBuildingHUD ||
+    showConquestHUD ||
+    showSaxonRaidHUD ||
+    showGhostShipHUD ||
+    showMaelstromHUD ||
+    showHolmgangModal ||
+    showMeadHallModal ||
+    showEscMenu ||
+    showBackpack ||
+    isReviveModalOpen ||
+    showGlobalCloudLeaderboard ||
+    showStudioPortal ||
+    showRuneForgeModal ||
+    showSunstoneHUD ||
+    showShieldHeraldryModal ||
+    showPhotoMode ||
+    showSkaldicJukebox ||
+    showBattlePassModal ||
+    showVipModal ||
+    showCreatorModal ||
+    showDrakkarOnboarding ||
+    Boolean(incomingTradeNotice);
+
+  const hasAnyModalOpenRef = useRef(hasAnyModalOpen);
+  const closeAllModalsRef = useRef(closeAllModals);
+  const closeAllWindowsRef = useRef(closeAllWindows);
+  const restoreAllHudWindowsRef = useRef(restoreAllHudWindows);
+  useEffect(() => {
+    hasAnyModalOpenRef.current = hasAnyModalOpen;
+    closeAllModalsRef.current = closeAllModals;
+    closeAllWindowsRef.current = closeAllWindows;
+    restoreAllHudWindowsRef.current = restoreAllHudWindows;
+  }, [hasAnyModalOpen, closeAllModals, closeAllWindows, restoreAllHudWindows]);
+
   // Advance Battle Pass XP helper
   const addBattlePassXp = useCallback((amount: number) => {
     setBattlePassXp((prevXp) => {
@@ -1608,6 +1774,30 @@ export default function App() {
     cameraYaw: 0,
     blips: [],
   });
+
+  const inYoungVikingMeadow =
+    (Math.abs(radarState.playerX - MEADOW_CENTER.x) < 38 &&
+      Math.abs(radarState.playerZ - MEADOW_CENTER.z) < 38) ||
+    isYoungVikingMode;
+
+  const hasAnyFloatingHudVisible =
+    showRadarHud ||
+    showChatHud ||
+    showStudioPill ||
+    showRagnarokHud ||
+    showControlsBar ||
+    (Boolean(activeBattle) && showBattleIndicator) ||
+    (Boolean(activeCampaign) && showCampaignTracker) ||
+    (stats.isSailing && showShipHud) ||
+    (inYoungVikingMeadow && showMeadowBar) ||
+    onboardingStep < 4;
+
+  const allWindowsClosed = !hasAnyModalOpen && !hasAnyFloatingHudVisible;
+
+  const allWindowsClosedRef = useRef(allWindowsClosed);
+  useEffect(() => {
+    allWindowsClosedRef.current = allWindowsClosed;
+  }, [allWindowsClosed]);
 
   // Active Campaign Ref for loop access
   const activeCampaignRef = useRef<ActiveCampaignState | null>(null);
@@ -4203,9 +4393,21 @@ export default function App() {
         addFloatingNumberRef.current(`🔍 Zoom Out (${Math.round(dist)}m)`, '#38bdf8');
       }
 
-      // Classic Roblox Esc Menu & Backpack keys
+      // Close all open modals on Escape; open Esc Menu only if no modal is open
       if (code === 'Escape') {
-        setShowEscMenu((prev) => !prev);
+        if (hasAnyModalOpenRef.current) {
+          closeAllModalsRef.current();
+        } else {
+          setShowEscMenu(true);
+        }
+      }
+      if (code === 'F10') {
+        e.preventDefault();
+        if (allWindowsClosedRef.current) {
+          restoreAllHudWindowsRef.current();
+        } else {
+          closeAllWindowsRef.current();
+        }
       }
       if (code === 'Backquote') {
         setShowBackpack((prev) => !prev);
@@ -4324,37 +4526,7 @@ export default function App() {
         setShowLeaderboard((prev) => !prev);
       }
 
-      // Close open modals on Escape
-      if (code === 'Escape') {
-        setShowArmory(false);
-        setShowLandingPage(false);
-        setShowCustomizer(false);
-        setShowQuests(false);
-        setShowEmotes(false);
-        setShowLeaderboard(false);
-        setShowGamepasses(false);
-        setShowPetsModal(false);
-        setShowTycoonModal(false);
-        setShowClanModal(false);
-        setShowMultiplayerModal(false);
-        setShowTacticalWheel(false);
-        setShowYoungVikingModal(false);
-        setShowHowToPlayModal(false);
-        setShowFishingModal(false);
-        setShowArcheryHUD(false);
-        setShowBuildingHUD(false);
-        setShowConquestHUD(false);
-        setShowDrakkarOnboarding(false);
-        setShowPetTradingModal(false);
-        setShowScreenshotsModal(false);
-        setShowYouTubeStudio(false);
-        setShowDrakkarCrewHUD(false);
-        setShowPetFusionModal(false);
-        setShowModularFortressHUD(false);
-        setShowSkaldRhythmModal(false);
-        setShowFriendRallyModal(false);
-        handleCloseDrakkarOnboardingRef.current();
-      }
+      // Escape handling is processed above via closeAllModalsRef / Esc Menu toggle
 
       // Cinematic Photo Mode Key [F2]
       if (code === 'F2') {
@@ -5098,6 +5270,9 @@ export default function App() {
     const item = INITIAL_HOTBAR.find((i) => i.slot === slot);
     if (item && playerRef.current) {
       playerRef.current.setTool(item.type);
+      if (item.type === 'fishing_rod') {
+        setShowFishingHud(true);
+      }
     }
     if (slot === 0) {
       advanceOnboardingRef.current(0);
@@ -5211,6 +5386,8 @@ export default function App() {
     (scenario: BattleScenario, selectedSkinId?: string) => {
       setShowLandingPage(false);
       setActiveBattle(scenario);
+      setShowBattleIndicator(true);
+      setShowCampaignTracker(true);
 
       // Apply chosen skin if selected
       if (selectedSkinId && playerRef.current) {
@@ -5440,12 +5617,16 @@ export default function App() {
         discordInviteUrl={OFFICIAL_DISCORD_URL}
         hasClaimedDiscordReward={hasClaimedDiscordReward}
         onJoinDiscord={handleJoinDiscord}
+        onCloseAllWindows={closeAllWindows}
+        onRestoreHud={restoreAllHudWindows}
+        allWindowsClosed={allWindowsClosed}
       />
 
       {/* Young Viking Meadow Sanctuary Floating HUD Bar (Active when inside Meadow Realm or Auto-Wandering) */}
-      {(Math.abs(radarState.playerX - MEADOW_CENTER.x) < 38 &&
+      {showMeadowBar &&
+      ((Math.abs(radarState.playerX - MEADOW_CENTER.x) < 38 &&
         Math.abs(radarState.playerZ - MEADOW_CENTER.z) < 38) ||
-      isYoungVikingMode ? (
+        isYoungVikingMode) ? (
         <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 flex flex-wrap items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-neutral-950/90 backdrop-blur-md border border-emerald-500/60 shadow-2xl text-xs pointer-events-auto">
           <span className="font-bold text-emerald-400 flex items-center gap-1.5">
             <span>🧒 Young Viking Meadow Realm</span>
@@ -5482,11 +5663,20 @@ export default function App() {
           >
             Exit Meadow
           </button>
+          <button
+            onClick={() => setShowMeadowBar(false)}
+            className="p-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition cursor-pointer"
+            title="Hide Meadow Bar"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       ) : null}
 
       {/* Interactive Radar Minimap, Roblox Shift-Lock Toggle & Z/X/F Weapon Skills */}
       <RadarMinimapHUD
+        isVisible={showRadarHud}
+        onClose={() => setShowRadarHud(false)}
         playerX={radarState.playerX}
         playerZ={radarState.playerZ}
         cameraYaw={radarState.cameraYaw}
@@ -5538,17 +5728,28 @@ export default function App() {
       />
 
       {/* Persistent Floating Studio Hub & 3D Codex Button */}
-      <button
-        onClick={() => setShowStudioPortal(true)}
-        className="fixed top-14 right-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-neutral-950/90 hover:bg-neutral-900 border border-amber-500/70 text-amber-300 text-xs font-black shadow-2xl backdrop-blur-md transition hover:scale-105 cursor-pointer"
-        title="Open VWC Studio Hub (3D Model Codex, Press Kit, PWA Install & Clan Noticeboard)"
-      >
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-        <span>🏛️ Studio Hub &amp; 3D Codex</span>
-      </button>
+      {showStudioPill && (
+        <div className="fixed top-14 right-4 z-30 flex items-center gap-1">
+          <button
+            onClick={() => setShowStudioPortal(true)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-neutral-950/90 hover:bg-neutral-900 border border-amber-500/70 text-amber-300 text-xs font-black shadow-2xl backdrop-blur-md transition hover:scale-105 cursor-pointer"
+            title="Open Storysian Studio Hub (3D Model Codex, Press Kit, PWA Install & Clan Noticeboard)"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>🏛️ Studio Hub &amp; 3D Codex</span>
+          </button>
+          <button
+            onClick={() => setShowStudioPill(false)}
+            className="p-1.5 rounded-xl bg-neutral-950/90 hover:bg-neutral-800 border border-neutral-700 text-neutral-400 hover:text-white shadow-xl cursor-pointer transition"
+            title="Hide Studio Hub Button"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Active Battle Indicator */}
-      {activeBattle && !showLandingPage && (
+      {activeBattle && !showLandingPage && showBattleIndicator && (
         <div className="absolute top-14 left-4 z-30 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-900/90 backdrop-blur-md border border-amber-900/60 text-xs text-neutral-300 shadow-lg">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
           <span className="text-amber-400 font-bold uppercase tracking-wider text-[10px] shrink-0">Campaign:</span>
@@ -5558,6 +5759,13 @@ export default function App() {
             className="ml-1 text-[11px] text-amber-400 hover:text-amber-300 underline font-medium cursor-pointer shrink-0"
           >
             Change Battle
+          </button>
+          <button
+            onClick={() => setShowBattleIndicator(false)}
+            className="ml-0.5 p-0.5 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white cursor-pointer transition"
+            title="Hide Campaign Indicator"
+          >
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
@@ -5581,19 +5789,28 @@ export default function App() {
       />
 
       {/* Quick Controls Bar for Instant Reviewer & Player Onboarding */}
-      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden sm:flex items-center gap-2.5 px-4 py-1.5 rounded-xl bg-neutral-950/85 backdrop-blur-md border border-neutral-800 text-xs text-neutral-300 shadow-xl">
-        <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">WASD</span>
-        <span className="text-[11px] text-neutral-300">Move</span>
-        <span className="text-neutral-600">·</span>
-        <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">SPACE</span>
-        <span className="text-[11px] text-neutral-300">Jump</span>
-        <span className="text-neutral-600">·</span>
-        <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">CLICK</span>
-        <span className="text-[11px] text-neutral-300">Attack / Chop</span>
-        <span className="text-neutral-600">·</span>
-        <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">E</span>
-        <span className="text-[11px] text-neutral-300">Board Ship / Talk</span>
-      </div>
+      {showControlsBar && (
+        <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-auto hidden sm:flex items-center gap-2.5 px-4 py-1.5 rounded-xl bg-neutral-950/85 backdrop-blur-md border border-neutral-800 text-xs text-neutral-300 shadow-xl">
+          <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">WASD</span>
+          <span className="text-[11px] text-neutral-300">Move</span>
+          <span className="text-neutral-600">·</span>
+          <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">SPACE</span>
+          <span className="text-[11px] text-neutral-300">Jump</span>
+          <span className="text-neutral-600">·</span>
+          <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">CLICK</span>
+          <span className="text-[11px] text-neutral-300">Attack / Chop</span>
+          <span className="text-neutral-600">·</span>
+          <span className="font-mono text-[10px] text-amber-400 font-extrabold bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">E</span>
+          <span className="text-[11px] text-neutral-300">Board Ship / Talk</span>
+          <button
+            onClick={() => setShowControlsBar(false)}
+            className="ml-1 p-0.5 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white cursor-pointer transition"
+            title="Hide Controls Hint Bar"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Roblox Hotbar (Slots 1-9 & Backpack drawer toggle) */}
       <RobloxHotbar
@@ -5605,6 +5822,8 @@ export default function App() {
 
       {/* Roblox Chat Box with Slash Commands & Autocomplete */}
       <RobloxChat
+        isVisible={showChatHud}
+        onClose={() => setShowChatHud(false)}
         messages={messages}
         onSendMessage={handleSendMessage}
         onSlashCommand={handleSlashCommand}
@@ -5614,6 +5833,7 @@ export default function App() {
       <RobloxEscMenu
         isOpen={showEscMenu}
         onClose={() => setShowEscMenu(false)}
+        onCloseAllWindows={closeAllWindows}
         onResetCharacter={() => {
           setShowEscMenu(false);
           playerRef.current?.triggerRagdollReset(handleRespawn);
@@ -5720,8 +5940,9 @@ export default function App() {
       />
 
       {/* Ship Control HUD (When sailing the Drakkar) */}
-      {stats.isSailing && (
+      {stats.isSailing && showShipHud && (
         <ShipControlHUD
+          onClose={() => setShowShipHud(false)}
           speed={shipSpeed}
           rotation={shipRotation}
           windStats={windStats}
@@ -5849,10 +6070,11 @@ export default function App() {
       {bossCombatState && <BossHealthHUD boss={bossCombatState} />}
 
       {/* Campaign Tracker HUD (When campaign active) */}
-      {activeCampaign && (
+      {activeCampaign && showCampaignTracker && (
         <CampaignTrackerHUD
           campaign={activeCampaign}
           onAbandonCampaign={handleAbandonCampaign}
+          onClose={() => setShowCampaignTracker(false)}
         />
       )}
 
@@ -7089,6 +7311,7 @@ export default function App() {
       {/* Floating In-Game Fishing HUD */}
       <FishingHUD
         isVisible={
+          showFishingHud &&
           !showFishingModal &&
           (INITIAL_HOTBAR.find((i) => i.slot === activeSlot)?.type === 'fishing_rod' ||
             playerRef.current?.activeTool === 'fishing_rod' ||
@@ -7097,6 +7320,7 @@ export default function App() {
             fishingState.status === 'bite' ||
             fishingState.status === 'reeling')
         }
+        onClose={() => setShowFishingHud(false)}
         fishingState={fishingState}
         isNearWater={isPlayerNearWater}
         onCast={() => {
@@ -7152,6 +7376,7 @@ export default function App() {
       {/* 2. Viking Archery Range & Reticle HUD */}
       <ArcheryHUD
         isVisible={showArcheryHUD}
+        onClose={() => setShowArcheryHUD(false)}
         selectedArrow={selectedArrow}
         onSelectArrow={(type) => {
           setSelectedArrow(type);
@@ -7232,6 +7457,7 @@ export default function App() {
       {/* 6. Clan Territory Wars (GvG Battlefields) 3-Tower Capture HUD */}
       <ClanConquestHUD
         isVisible={showConquestHUD}
+        onClose={() => setShowConquestHUD(false)}
         towers={conquestTowers}
         playerClan={stats.clan}
         onTeleportTower={(tower) => {
@@ -7537,7 +7763,7 @@ export default function App() {
       />
 
       {/* 16. Multi-Crew Drakkar Warship HUD */}
-      {(showDrakkarCrewHUD || stats.isSailing) && (
+      {(showDrakkarCrewHUD || (stats.isSailing && showShipHud)) && (
         <DrakkarMultiCrewHUD
           isSailing={true}
           multiCrewState={multiCrewState}
@@ -7554,17 +7780,23 @@ export default function App() {
           onDrumBeat={handleDrumBeat}
           onGunnerFire={handleGunnerFire}
           onAutoFillCrew={handleAutoFillCrew}
-          onClose={() => setShowDrakkarCrewHUD(false)}
+          onClose={() => {
+            setShowDrakkarCrewHUD(false);
+            setShowShipHud(false);
+          }}
         />
       )}
 
       {/* 17. Ragnarök Eclipse Cataclysm World Event HUD */}
-      <RagnarokEclipseHUD
-        eventState={ragnarokEclipseState}
-        onAttackInvader={handleAttackEclipseInvader}
-        onClaimSurvivorBounty={handleClaimRagnarokBounty}
-        onTriggerEclipseEvent={handleTriggerEclipseEvent}
-      />
+      {showRagnarokHud && (
+        <RagnarokEclipseHUD
+          eventState={ragnarokEclipseState}
+          onAttackInvader={handleAttackEclipseInvader}
+          onClaimSurvivorBounty={handleClaimRagnarokBounty}
+          onTriggerEclipseEvent={handleTriggerEclipseEvent}
+          onClose={() => setShowRagnarokHud(false)}
+        />
+      )}
 
       {/* 18. Pet Runic Fusion & Ancient Breeding Altar Modal */}
       <PetFusionAltarModal

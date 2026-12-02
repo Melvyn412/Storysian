@@ -15,6 +15,7 @@ import {
   Compass,
   Shield,
   Volume2,
+  X,
 } from 'lucide-react';
 import { SeaSerpentState, WindSailingStats } from '../types';
 import { FleetFormationType } from '../game/VikingFleetManager';
@@ -34,6 +35,7 @@ interface ShipControlHUDProps {
   fleetFormation?: FleetFormationType;
   onChangeFormation?: (formation: FleetFormationType) => void;
   onRallyFleet?: () => void;
+  onClose?: () => void;
 }
 
 export const ShipControlHUD: React.FC<ShipControlHUDProps> = ({
@@ -51,6 +53,7 @@ export const ShipControlHUD: React.FC<ShipControlHUDProps> = ({
   fleetFormation = 'wedge',
   onChangeFormation,
   onRallyFleet,
+  onClose,
 }) => {
   const [crewRole, setCrewRole] = useState<'captain' | 'gunner'>('captain');
 
@@ -72,7 +75,7 @@ export const ShipControlHUD: React.FC<ShipControlHUDProps> = ({
   return (
     <div className="absolute top-14 sm:top-16 left-1/2 transform -translate-x-1/2 z-40 flex flex-col items-center select-none font-sans pointer-events-auto max-w-[95vw]">
       {/* Main Naval Deck Bar */}
-      <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-neutral-950/90 backdrop-blur-md rounded-2xl border-2 border-amber-500 shadow-2xl flex flex-wrap items-center gap-2.5 sm:gap-4 text-white w-full justify-between">
+      <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-neutral-950/90 backdrop-blur-md rounded-2xl border-2 border-amber-500 shadow-2xl flex flex-wrap items-center gap-2.5 sm:gap-4 text-white w-full justify-between relative">
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="p-1.5 sm:p-2 bg-amber-500/20 rounded-xl border border-amber-400/40 text-amber-400">
             <Navigation className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
@@ -114,6 +117,16 @@ export const ShipControlHUD: React.FC<ShipControlHUDProps> = ({
             Ballista Gunner
           </button>
         </div>
+
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white border border-neutral-700 transition cursor-pointer"
+            title="Hide Ship Controls HUD (Stay on Ship)"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
 
         {/* Drakkar Armory Customization Button */}
         {onOpenArmory && (

@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage } from '../types';
-import { MessageSquare, Send, ChevronDown, ChevronUp, Terminal, Sparkles } from 'lucide-react';
+import { MessageSquare, Send, ChevronDown, ChevronUp, Terminal, Sparkles, X } from 'lucide-react';
 
 interface RobloxChatProps {
   messages: ChatMessage[];
   onSendMessage: (text: string) => void;
   onSlashCommand?: (cmd: string, raw: string) => void;
+  isVisible?: boolean;
+  onClose?: () => void;
 }
 
 interface CommandSuggestion {
@@ -30,6 +32,8 @@ export const RobloxChat: React.FC<RobloxChatProps> = ({
   messages,
   onSendMessage,
   onSlashCommand,
+  isVisible = true,
+  onClose,
 }) => {
   const [inputText, setInputText] = useState('');
   const [isCollapsed, setIsCollapsed] = useState(() =>
@@ -80,6 +84,8 @@ export const RobloxChat: React.FC<RobloxChatProps> = ({
     setShowSuggestions(false);
   };
 
+  if (!isVisible) return null;
+
   return (
     <div
       className={`absolute top-12 sm:top-14 right-3 md:right-auto md:left-3 z-30 transition-all select-none font-sans ${
@@ -98,15 +104,30 @@ export const RobloxChat: React.FC<RobloxChatProps> = ({
           <span className="hidden sm:inline">Realm Chat</span>
           <span className="sm:hidden text-[11px]">Chat</span>
         </div>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsCollapsed(!isCollapsed);
-          }}
-          className="text-neutral-400 hover:text-white p-0.5 ml-1.5"
-        >
-          {isCollapsed ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
-        </button>
+        <div className="flex items-center gap-0.5 ml-1.5">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsCollapsed(!isCollapsed);
+            }}
+            className="text-neutral-400 hover:text-white p-0.5 cursor-pointer"
+            title={isCollapsed ? 'Expand Chat' : 'Collapse Chat'}
+          >
+            {isCollapsed ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+          </button>
+          {onClose && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              className="text-neutral-400 hover:text-white p-0.5 cursor-pointer"
+              title="Close Chat Window"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {!isCollapsed && (

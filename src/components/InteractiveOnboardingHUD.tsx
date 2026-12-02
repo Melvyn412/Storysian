@@ -1,5 +1,5 @@
 import React from 'react';
-import { Axe, Trees, Shield, Ship, CheckCircle2, ChevronRight, Sparkles } from 'lucide-react';
+import { Axe, Trees, Shield, Ship, CheckCircle2, ChevronRight, Sparkles, X } from 'lucide-react';
 
 export interface OnboardingStep {
   id: number;
@@ -75,20 +75,32 @@ export const InteractiveOnboardingHUD: React.FC<InteractiveOnboardingHUDProps> =
             </span>
           </div>
 
-          {/* Step indicators */}
-          <div className="flex items-center gap-1.5">
-            {ONBOARDING_STEPS.map((s, idx) => (
-              <div
-                key={s.id}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx < currentStep
-                    ? 'w-4 bg-emerald-500'
-                    : idx === currentStep
-                    ? 'w-6 bg-amber-400'
-                    : 'w-2 bg-neutral-700'
-                }`}
-              />
-            ))}
+          {/* Step indicators & close button */}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              {ONBOARDING_STEPS.map((s, idx) => (
+                <div
+                  key={s.id}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx < currentStep
+                      ? 'w-4 bg-emerald-500'
+                      : idx === currentStep
+                      ? 'w-6 bg-amber-400'
+                      : 'w-2 bg-neutral-700'
+                  }`}
+                />
+              ))}
+            </div>
+            {onDismiss && (
+              <button
+                type="button"
+                onClick={onDismiss}
+                className="p-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition cursor-pointer"
+                title="Close Tutorial Window"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 

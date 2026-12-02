@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flag, ShieldAlert, Swords, Trophy, Clock } from 'lucide-react';
+import { Flag, ShieldAlert, Swords, Trophy, Clock, X } from 'lucide-react';
 import { ClanConquestTower } from '../types';
 
 interface ClanConquestHUDProps {
@@ -7,6 +7,7 @@ interface ClanConquestHUDProps {
   towers: ClanConquestTower[];
   playerClan: string;
   onTeleportTower?: (tower: ClanConquestTower) => void;
+  onClose?: () => void;
 }
 
 export const ClanConquestHUD: React.FC<ClanConquestHUDProps> = ({
@@ -14,6 +15,7 @@ export const ClanConquestHUD: React.FC<ClanConquestHUDProps> = ({
   towers,
   playerClan,
   onTeleportTower,
+  onClose,
 }) => {
   if (!isVisible) return null;
 
@@ -26,9 +28,20 @@ export const ClanConquestHUD: React.FC<ClanConquestHUDProps> = ({
             <Flag className="w-4 h-4 text-amber-400" />
             <span>Valhalla Clan Conquest (GvG Battlefields)</span>
           </div>
-          <div className="text-[11px] text-emerald-400 font-mono flex items-center gap-1">
-            <Clock className="w-3 h-3 text-emerald-400" />
-            <span>Clan Dividends Active</span>
+          <div className="flex items-center gap-2">
+            <div className="text-[11px] text-emerald-400 font-mono flex items-center gap-1">
+              <Clock className="w-3 h-3 text-emerald-400" />
+              <span>Clan Dividends Active</span>
+            </div>
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="p-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition cursor-pointer"
+                title="Close Clan Conquest HUD"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
