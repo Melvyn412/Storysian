@@ -1,6 +1,7 @@
 import React from 'react';
-import { Crosshair, Zap, Snowflake, Compass, Radio, Skull, TreePine, HelpCircle, Eye, ZoomIn, ZoomOut, X } from 'lucide-react';
-import { WEAPON_SKILLS } from '../game/robloxFeaturesConfig';
+import { Crosshair, Zap, Snowflake, Compass, Radio, Skull, TreePine, HelpCircle, Eye, ZoomIn, ZoomOut, X, Sparkles } from 'lucide-react';
+import { WEAPON_SKILLS, PET_ACTIVE_POWERS } from '../game/robloxFeaturesConfig';
+import { PetId } from '../types';
 
 interface RadarBlip {
   id: string;
@@ -20,6 +21,9 @@ interface RadarMinimapHUDProps {
   onToggleShiftLock: () => void;
   skillCooldowns: Record<'whirlwind' | 'thunder_leap' | 'frost_nova', number>;
   onTriggerSkill: (skillId: 'whirlwind' | 'thunder_leap' | 'frost_nova') => void;
+  activePetId?: PetId | null;
+  petPowerCooldown?: number;
+  onActivatePetPower?: () => void;
   onOpenTacticalWheel?: () => void;
   onEnterNiflheimDungeon?: () => void;
   onOpenYoungVikingRealm?: () => void;
@@ -41,6 +45,9 @@ export const RadarMinimapHUD: React.FC<RadarMinimapHUDProps> = ({
   onToggleShiftLock,
   skillCooldowns,
   onTriggerSkill,
+  activePetId = null,
+  petPowerCooldown = 0,
+  onActivatePetPower,
   onOpenTacticalWheel,
   onEnterNiflheimDungeon,
   onOpenYoungVikingRealm,
@@ -290,6 +297,41 @@ export const RadarMinimapHUD: React.FC<RadarMinimapHUDProps> = ({
             </button>
           );
         })}
+
+        {activePetId && onActivatePetPower && PET_ACTIVE_POWERS[activePetId] && (() => {
+          const petPower = PET_ACTIVE_POWERS[activePetId];
+          const isPetReady = petPowerCooldown <= 0;
+          return (
+            <button
+              onClick={onActivatePetPower}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                onActivatePetPower();
+              }}
+              disabled={!isPetReady}
+              className={`relative px-3 py-1.5 rounded-xl border flex items-center gap-2 transition cursor-pointer shadow-xl ${
+                isPetReady
+                  ? 'bg-sky-950/90 hover:bg-sky-900 border-sky-400/70 text-white active:scale-95'
+                  : 'bg-neutral-950/80 border-neutral-800 text-neutral-500 cursor-not-allowed'
+              }`}
+              title={`${petPower.name}: ${petPower.description} [0]`}
+            >
+              <span className="px-1.5 py-0.5 rounded bg-neutral-800 text-sky-300 font-mono text-[10px] font-bold">
+                0
+              </span>
+              <div className="flex items-center gap-1 text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+                <span className="hidden sm:inline">{petPower.name}</span>
+                <span className="sm:hidden">Pet</span>
+              </div>
+              {!isPetReady && (
+                <span className="text-[10px] font-mono tabular-nums text-sky-300">
+                  {Math.ceil(petPowerCooldown)}s
+                </span>
+              )}
+            </button>
+          );
+        })()}
       </div>
     </>
   );

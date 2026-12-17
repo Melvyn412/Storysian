@@ -81,6 +81,8 @@ import {
   NorseInstrumentType,
   SkaldSongTrack,
   FriendRallySession,
+  BifrostWaystone,
+  ActivePetExpedition,
 } from './types';
 import { FishingManager } from './game/FishingManager';
 import { ArcheryManager } from './game/ArcheryManager';
@@ -110,6 +112,10 @@ import {
   INITIAL_PET_EVOLUTIONS,
   MOUNT_ARMOR_CATALOG,
   CONQUEST_TOWERS,
+  BIFROST_WAYSTONES,
+  ODIN_DAILY_STREAK_REWARDS,
+  PET_ACTIVE_POWERS,
+  PET_EXPEDITIONS,
 } from './game/robloxFeaturesConfig';
 
 // UI Components
@@ -185,6 +191,9 @@ import { skaldicJukebox } from './audio/SkaldicJukebox';
 import { RagnarokBattlePassModal } from './components/RagnarokBattlePassModal';
 import { VipChieftainModal } from './components/VipChieftainModal';
 import { SupportCreatorModal } from './components/SupportCreatorModal';
+import { VikingHubModal } from './components/VikingHubModal';
+import { BifrostWaystoneModal } from './components/BifrostWaystoneModal';
+import { DailyStreakModal } from './components/DailyStreakModal';
 import {
   SEASON_1_BATTLE_PASS_TIERS,
   VIP_CHIEFTAIN_CONFIG,
@@ -751,7 +760,18 @@ export default function App() {
   }, [roomId]);
   const [remotePlayers, setRemotePlayers] = useState<RemotePlayerState[]>([]);
   const [sharedWorldBoss, setSharedWorldBoss] = useState<SharedWorldBoss | null>(null);
-  const [seaSerpent, setSeaSerpent] = useState<SeaSerpentState | null>(null);
+  const [seaSerpent, setSeaSerpent] = useState<SeaSerpentState | null>({
+    id: 'jormungandr_fjord',
+    name: 'Jörmungandr — Midgard Sea Serpent',
+    title: 'Abyssal World Boss of Katfjord Bay',
+    health: 1800,
+    maxHealth: 1800,
+    isAlive: true,
+    x: 38,
+    z: 125,
+    captainName: null,
+    crewCount: 1,
+  });
   const [dungeonBoss, setDungeonBoss] = useState<NiflheimDungeonBoss | null>(null);
   const [activePings, setActivePings] = useState<TacticalPingEvent[]>([]);
   const [supplyDrop, setSupplyDrop] = useState<SupplyDropEvent | null>(null);
@@ -1022,6 +1042,18 @@ export default function App() {
   const [showFishingHud, setShowFishingHud] = useState(true);
   const [showCampaignTracker, setShowCampaignTracker] = useState(true);
 
+  // 10. Viking Hub, Bifrost Fast Travel, 7-Day Odin Daily Streak, Pet Powers & Expeditions
+  const [showVikingHubModal, setShowVikingHubModal] = useState(false);
+  const [showBifrostModal, setShowBifrostModal] = useState(false);
+  const [showDailyStreakModal, setShowDailyStreakModal] = useState(false);
+  const [dailyStreakDay, setDailyStreakDay] = useState<number>(1);
+  const [lastDailyClaimDate, setLastDailyClaimDate] = useState<string>('');
+  const [claimedDailyDays, setClaimedDailyDays] = useState<number[]>([]);
+  const [petPowerCooldown, setPetPowerCooldown] = useState<number>(0);
+  const [activePetExpedition, setActivePetExpedition] = useState<ActivePetExpedition | null>(null);
+  const todayDateStr = new Date().toISOString().slice(0, 10);
+  const canClaimDailyStreak = lastDailyClaimDate !== todayDateStr;
+
   useEffect(() => {
     if (stats.isSailing) {
       setShowShipHud(true);
@@ -1076,6 +1108,9 @@ export default function App() {
     setShowVipModal(false);
     setShowCreatorModal(false);
     setShowDrakkarOnboarding(false);
+    setShowVikingHubModal(false);
+    setShowBifrostModal(false);
+    setShowDailyStreakModal(false);
     setIncomingTradeNotice(null);
     handleCloseDrakkarOnboardingRef.current();
   }, []);
@@ -1162,6 +1197,9 @@ export default function App() {
     showVipModal ||
     showCreatorModal ||
     showDrakkarOnboarding ||
+    showVikingHubModal ||
+    showBifrostModal ||
+    showDailyStreakModal ||
     Boolean(incomingTradeNotice);
 
   const hasAnyModalOpenRef = useRef(hasAnyModalOpen);
@@ -1651,6 +1689,18 @@ export default function App() {
     if (saved.settings?.mouseSensitivity !== undefined) {
       setMouseSensitivity(saved.settings.mouseSensitivity);
     }
+    if (typeof saved.dailyStreakDay === 'number') {
+      setDailyStreakDay(saved.dailyStreakDay);
+    }
+    if (typeof saved.lastDailyClaimDate === 'string') {
+      setLastDailyClaimDate(saved.lastDailyClaimDate);
+    }
+    if (Array.isArray(saved.claimedDailyDays)) {
+      setClaimedDailyDays(saved.claimedDailyDays);
+    }
+    if (saved.activePetExpedition) {
+      setActivePetExpedition(saved.activePetExpedition as ActivePetExpedition);
+    }
   }, []);
 
   // 2. Listen for save events to show brief unobtrusive indicator
@@ -1678,7 +1728,7 @@ export default function App() {
         tycoonLvs[b.id] = b.level;
       });
 
-      const stateHash = `${stats.silver}_${stats.valor}_${stats.level}_${stats.wood}_${stats.iron}_${freeWheelSpins}_${ownedPasses.length}_${unlockedPets.length}_${unlockedMounts.length}_${unlockedBadgeList.length}_${completedQuests.length}`;
+      const stateHash = `${stats.silver}_${stats.valor}_${stats.level}_${stats.wood}_${stats.iron}_${freeWheelSpins}_${ownedPasses.length}_${unlockedPets.length}_${unlockedMounts.length}_${unlockedBadgeList.length}_${completedQuests.length}_${dailyStreakDay}_${lastDailyClaimDate}_${activePetExpedition?.expeditionId || 'none'}`;
 
       if (stateHash !== lastSavedStateKeyRef.current) {
         lastSavedStateKeyRef.current = stateHash;
@@ -1718,6 +1768,10 @@ export default function App() {
           modularFortressPieces,
           activeCheckpointId: checkpointMgrRef.current?.activeCheckpointId,
           hasClaimedDiscordReward,
+          dailyStreakDay,
+          lastDailyClaimDate,
+          claimedDailyDays,
+          activePetExpedition,
           settings: {
             volume: audioVolume,
             mouseSensitivity,
@@ -1750,6 +1804,10 @@ export default function App() {
     modularFortressPieces,
     audioVolume,
     mouseSensitivity,
+    dailyStreakDay,
+    lastDailyClaimDate,
+    claimedDailyDays,
+    activePetExpedition,
   ]);
   const [skillCooldowns, setSkillCooldowns] = useState<
     Record<'whirlwind' | 'thunder_leap' | 'frost_nova', number>
@@ -2783,6 +2841,387 @@ export default function App() {
       unlockBadge,
     ]
   );
+
+  // Bifrost Waystone Fast Travel Handler
+  const handleWarpToWaystone = useCallback(
+    (ws: BifrostWaystone) => {
+      if (!playerRef.current || !worldRef.current) return;
+      const player = playerRef.current;
+      const world = worldRef.current;
+      setShowBifrostModal(false);
+      world.isShipMounted = false;
+      player.isShipMounted = false;
+      setStats((prev) => ({ ...prev, isSailing: false }));
+
+      world.triggerBifrostBeam(player.position.clone());
+      player.position.set(ws.x, ws.y + 0.5, ws.z);
+      player.velocity.set(0, 0, 0);
+      world.triggerBifrostBeam(new THREE.Vector3(ws.x, ws.y, ws.z));
+      sound.playVictoryTriumph();
+      addFloatingNumber(`🌈 BIFROST WARP: ${ws.name.toUpperCase()}!`, '#38bdf8', true);
+    },
+    [addFloatingNumber]
+  );
+
+  // 7-Day Odin Daily Streak Claim Handler
+  const handleClaimDailyStreak = useCallback(() => {
+    if (!canClaimDailyStreak) {
+      addFloatingNumber('⏳ Today’s Odin Tribute already claimed! Return tomorrow.', '#fbbf24');
+      return;
+    }
+    const reward =
+      ODIN_DAILY_STREAK_REWARDS.find((r) => r.day === dailyStreakDay) ||
+      ODIN_DAILY_STREAK_REWARDS[0];
+
+    sound.playVictoryTriumph();
+    setStats((prev) => ({
+      ...prev,
+      silver: prev.silver + reward.silver,
+      valor: prev.valor + reward.valor,
+      wood: prev.wood + (reward.wood || 0),
+      iron: prev.iron + (reward.iron || 0),
+    }));
+    if (reward.freeSpins) {
+      setFreeWheelSpins((prev) => prev + (reward.freeSpins || 0));
+    }
+    addBattlePassXp(100);
+
+    if (reward.bonusEgg) {
+      const pool: PetId[] = [
+        'pet_odin_raven',
+        'pet_fenrir_pup',
+        'pet_golden_boar',
+        'pet_frost_dragon',
+        'pet_ratatoskr',
+        'pet_jormungandr_serpent',
+        'pet_freya_cat',
+        'pet_surtr_flame_drake',
+        'pet_garmr_hound',
+        'pet_vedrfolnir_hawk',
+        'pet_skoll_wolf',
+        'pet_tanngrisnir_goat',
+      ];
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      setPets((prev) =>
+        prev.map((p) => (p.id === chosen ? { ...p, unlocked: true, count: p.count + 1 } : p))
+      );
+      setActivePetId(chosen);
+      if (playerRef.current) {
+        playerRef.current.rebuildPet(chosen);
+      }
+      unlockBadge('badge_pet_tamer');
+    }
+
+    setLastDailyClaimDate(todayDateStr);
+    const updatedClaimed = claimedDailyDays.includes(reward.day)
+      ? claimedDailyDays
+      : [...claimedDailyDays, reward.day];
+    if (reward.day >= 7) {
+      setDailyStreakDay(1);
+      setClaimedDailyDays([]);
+    } else {
+      setDailyStreakDay(reward.day + 1);
+      setClaimedDailyDays(updatedClaimed);
+    }
+
+    addFloatingNumber(
+      `🎁 DAY ${reward.day} CLAIMED: +${reward.silver} Silver & +${reward.valor} Valor!`,
+      '#facc15',
+      true
+    );
+  }, [
+    canClaimDailyStreak,
+    dailyStreakDay,
+    claimedDailyDays,
+    todayDateStr,
+    addBattlePassXp,
+    addFloatingNumber,
+    unlockBadge,
+  ]);
+
+  // Helper to apply damage to Jörmungandr Sea Serpent in Solo Mode
+  const applySoloSeaSerpentHit = useCallback(
+    (damage: number) => {
+      const current = seaSerpentRef.current;
+      if (!current || !current.isAlive || !worldRef.current) return;
+
+      const world = worldRef.current;
+      const nextHp = Math.max(0, current.health - damage);
+      const isKilled = nextHp <= 0;
+      const updated: SeaSerpentState = {
+        ...current,
+        health: nextHp,
+        isAlive: !isKilled,
+      };
+      setSeaSerpent(updated);
+      remoteMgrRef.current?.updateSeaSerpent(updated);
+      world.spawnCombatSparks(new THREE.Vector3(current.x, 2.2, current.z), 'frost');
+
+      if (isKilled) {
+        sound.playVictoryTriumph();
+        world.triggerBossShockwave(new THREE.Vector3(current.x, 1.5, current.z));
+        unlockBadge('badge_first_blood');
+        advanceCampaignStep('slay_boss', 1);
+        addBattlePassXp(120);
+        setStats((prev) => ({
+          ...prev,
+          silver: prev.silver + 750,
+          valor: prev.valor + 1000,
+        }));
+        addFloatingNumber(
+          '🐉🌊 JÖRMUNGANDR SLAIN! +750 Silver · +1,000 Valor · +120 BP XP!',
+          '#facc15',
+          true
+        );
+      }
+    },
+    [addBattlePassXp, addFloatingNumber, advanceCampaignStep, unlockBadge]
+  );
+
+  // Fire Drakkar Frost-Ballista (Works in Both Solo & Co-Op)
+  const handleFireBallista = useCallback(
+    (side: 'port' | 'starboard' = 'starboard') => {
+      if (!playerRef.current || !worldRef.current) return;
+      sound.playCriticalHit();
+      const shipX = worldRef.current.shipGroup?.position.x ?? playerRef.current.position.x;
+      const shipZ = worldRef.current.shipGroup?.position.z ?? playerRef.current.position.z;
+      const target = seaSerpentRef.current;
+      const dmg = activePetId === 'pet_jormungandr_serpent' ? 135 : 95;
+
+      // Always render 3D Frost-Ballista bolt streaking toward Jörmungandr or ahead
+      const targetX =
+        target && target.isAlive
+          ? target.x
+          : shipX + Math.sin(worldRef.current.shipRotation + (side === 'port' ? 1.4 : -1.4)) * 38;
+      const targetZ =
+        target && target.isAlive
+          ? target.z
+          : shipZ + Math.cos(worldRef.current.shipRotation + (side === 'port' ? 1.4 : -1.4)) * 38;
+
+      remoteMgrRef.current?.triggerBallistaShot(shipX, shipZ, targetX, targetZ);
+
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        wsRef.current.send(
+          JSON.stringify({
+            type: 'ship:fire_ballista',
+            side,
+            damage: dmg,
+            fromX: shipX,
+            fromZ: shipZ,
+          })
+        );
+        addFloatingNumber(`❄️⚓ FROST-BALLISTA BROADSIDE -${dmg}!`, '#38bdf8', true);
+      } else if (target && target.isAlive) {
+        const dist = Math.hypot(target.x - shipX, target.z - shipZ);
+        if (dist <= 130) {
+          applySoloSeaSerpentHit(dmg);
+          addFloatingNumber(`❄️⚓ FROST-BALLISTA HIT -${dmg}!`, '#38bdf8', true);
+        } else {
+          addFloatingNumber(
+            `⚓ Ballista Fired! Sail closer to Jörmungandr (${Math.round(dist)}m)`,
+            '#93c5fd'
+          );
+        }
+      } else {
+        addFloatingNumber('❄️⚓ Ballista Bolt Fired Across the Fjord!', '#38bdf8');
+      }
+    },
+    [activePetId, addFloatingNumber, applySoloSeaSerpentHit]
+  );
+
+  const handleRespawnSeaSerpent = useCallback(() => {
+    sound.playWarHorn();
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'seaserpent:respawn' }));
+    } else {
+      const fresh: SeaSerpentState = {
+        id: 'jormungandr_fjord',
+        name: 'Jörmungandr — Midgard Sea Serpent',
+        title: 'Abyssal World Boss of Katfjord Bay',
+        health: 1800,
+        maxHealth: 1800,
+        isAlive: true,
+        x: 38,
+        z: 125,
+        captainName: null,
+        crewCount: 1,
+      };
+      setSeaSerpent(fresh);
+      remoteMgrRef.current?.updateSeaSerpent(fresh);
+      addFloatingNumber('🐍🌊 JÖRMUNGANDR SUMMONED IN KATFJORD BAY!', '#38bdf8', true);
+    }
+  }, [addFloatingNumber]);
+
+  // Companion Pet Active Power [0] Handler
+  const handleActivatePetPower = useCallback(() => {
+    if (!playerRef.current || !worldRef.current || !npcRef.current) return;
+    if (!activePetId) {
+      addFloatingNumber('Equip a 3D Companion Pet first [Pets Menu]!', '#fbbf24');
+      return;
+    }
+    if (petPowerCooldown > 0) return;
+
+    const power = PET_ACTIVE_POWERS[activePetId];
+    if (!power) return;
+
+    const player = playerRef.current;
+    const world = worldRef.current;
+    const npcMgr = npcRef.current;
+
+    setPetPowerCooldown(power.cooldownSec);
+    if (power.effectType === 'thunder_spark') {
+      sound.playCriticalHit();
+      world.triggerLightningBoltAt(player.position);
+    } else if (power.effectType === 'frost_howl' || power.effectType === 'dragon_fire') {
+      sound.playCriticalHit();
+      world.triggerBossShockwave(player.position);
+      world.spawnCombatSparks(player.position, 'frost');
+    } else {
+      sound.playFanfare();
+      world.spawnCombatSparks(player.position, 'sparks');
+    }
+
+    setStats((prev) => ({
+      ...prev,
+      health: Math.min(prev.maxHealth, prev.health + power.healHp),
+      stamina: Math.min(prev.maxStamina, prev.stamina + power.restoreStamina),
+      silver: prev.silver + power.bonusSilver,
+    }));
+
+    // Grant +15 Companion Evolution XP on power cast
+    setPetEvolutions((prev) => {
+      const evo = prev[activePetId];
+      if (!evo) return prev;
+      const newXp = evo.currentXp + 15;
+      if (newXp >= evo.maxXp && evo.stage === 1) {
+        return {
+          ...prev,
+          [activePetId]: {
+            ...evo,
+            stage: 2,
+            level: evo.level + 1,
+            currentXp: newXp - evo.maxXp,
+            maxXp: Math.round(evo.maxXp * 1.5),
+            bonusMultiplier: +(evo.bonusMultiplier * 1.4).toFixed(1),
+          },
+        };
+      }
+      return {
+        ...prev,
+        [activePetId]: { ...evo, currentXp: newXp },
+      };
+    });
+
+    const radius = 13.5;
+    for (const npc of npcMgr.npcs) {
+      if (npc.isHostile && npc.state !== 'dead' && npc.mesh.position.distanceTo(player.position) < radius) {
+        world.spawnCombatSparks(npc.mesh.position, 'frost');
+        const killed = npcMgr.damageNPC(npc, power.damage);
+        if (killed) {
+          unlockBadge('badge_first_blood');
+          setStats((prev) => ({
+            ...prev,
+            silver: prev.silver + (npc.isBoss ? 250 : 50),
+            valor: prev.valor + (npc.isBoss ? 350 : 80),
+          }));
+        }
+      }
+    }
+
+    // Hit Solo Sea Serpent if nearby
+    if (
+      (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) &&
+      seaSerpentRef.current?.isAlive &&
+      Math.hypot(seaSerpentRef.current.x - player.position.x, seaSerpentRef.current.z - player.position.z) < 35
+    ) {
+      applySoloSeaSerpentHit(power.damage);
+    }
+
+    addFloatingNumber(
+      `🐾 ${power.name.toUpperCase()}!${power.bonusSilver > 0 ? ` +${power.bonusSilver} Silver` : ` -${power.damage} AoE`}`,
+      '#38bdf8',
+      true
+    );
+  }, [
+    activePetId,
+    petPowerCooldown,
+    addFloatingNumber,
+    unlockBadge,
+    applySoloSeaSerpentHit,
+  ]);
+
+  // Companion Fjord Expeditions
+  const handleStartPetExpedition = useCallback(
+    (expeditionId: string, petId: PetId) => {
+      const exp = PET_EXPEDITIONS.find((e) => e.id === expeditionId);
+      if (!exp) return;
+      const now = Date.now();
+      setActivePetExpedition({
+        expeditionId,
+        petId,
+        startedAt: now,
+        completesAt: now + exp.durationSec * 1000,
+      });
+      sound.playFanfare();
+      addFloatingNumber(`🧭 EXPEDITION STARTED: ${exp.title} (${exp.durationSec}s)`, '#fbbf24', true);
+    },
+    [addFloatingNumber]
+  );
+
+  const handleClaimPetExpedition = useCallback(() => {
+    if (!activePetExpedition) return;
+    if (Date.now() < activePetExpedition.completesAt) return;
+    const exp = PET_EXPEDITIONS.find((e) => e.id === activePetExpedition.expeditionId);
+    if (!exp) {
+      setActivePetExpedition(null);
+      return;
+    }
+
+    sound.playVictoryTriumph();
+    setStats((prev) => ({
+      ...prev,
+      silver: prev.silver + exp.rewardSilver,
+      valor: prev.valor + exp.rewardValor,
+      wood: prev.wood + exp.rewardWood,
+      iron: prev.iron + exp.rewardIron,
+    }));
+
+    const petId = activePetExpedition.petId;
+    setPetEvolutions((prev) => {
+      const current = prev[petId];
+      if (!current) return prev;
+      const newXp = current.currentXp + exp.rewardPetXp;
+      if (newXp >= current.maxXp && current.stage === 1) {
+        return {
+          ...prev,
+          [petId]: {
+            ...current,
+            stage: 2,
+            level: current.level + 1,
+            currentXp: newXp - current.maxXp,
+            maxXp: Math.round(current.maxXp * 1.5),
+            bonusMultiplier: +(current.bonusMultiplier * 1.4).toFixed(1),
+          },
+        };
+      }
+      return {
+        ...prev,
+        [petId]: { ...current, currentXp: newXp },
+      };
+    });
+
+    setActivePetExpedition(null);
+    addFloatingNumber(
+      `🎁 EXPEDITION COMPLETE: +${exp.rewardSilver} Silver · +${exp.rewardWood} Timber · +${exp.rewardIron} Iron!`,
+      '#10b981',
+      true
+    );
+  }, [activePetExpedition, addFloatingNumber]);
+
+  const handleActivatePetPowerRef = useRef(handleActivatePetPower);
+  handleActivatePetPowerRef.current = handleActivatePetPower;
+  const handleFireBallistaRef = useRef(handleFireBallista);
+  handleFireBallistaRef.current = handleFireBallista;
   const handleTriggerSkillRef = useRef(handleTriggerSkill);
   handleTriggerSkillRef.current = handleTriggerSkill;
 
@@ -2971,12 +3410,27 @@ export default function App() {
   // Passive 1-Second Loop for Tycoon Income, Pet Healing, Territory Tribute & Skill Cooldowns
   useEffect(() => {
     const interval = setInterval(() => {
-      // 1. Reduce skill cooldowns
+      // 1. Reduce skill & companion pet power cooldowns
       setSkillCooldowns((prev) => ({
         whirlwind: Math.max(0, +(prev.whirlwind - 0.5).toFixed(1)),
         thunder_leap: Math.max(0, +(prev.thunder_leap - 0.5).toFixed(1)),
         frost_nova: Math.max(0, +(prev.frost_nova - 0.5).toFixed(1)),
       }));
+      setPetPowerCooldown((prev) => Math.max(0, +(prev - 0.5).toFixed(1)));
+
+      // 1b. Patrol Solo Jörmungandr Sea Serpent smoothly across Katfjord Bay
+      if (
+        (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) &&
+        seaSerpentRef.current &&
+        seaSerpentRef.current.isAlive
+      ) {
+        const t = Date.now() * 0.001;
+        const sx = +(38 + Math.sin(t * 0.25) * 26).toFixed(2);
+        const sz = +(125 + Math.cos(t * 0.2) * 20).toFixed(2);
+        const updatedSerpent = { ...seaSerpentRef.current, x: sx, z: sz };
+        setSeaSerpent(updatedSerpent);
+        remoteMgrRef.current?.updateSeaSerpent(updatedSerpent);
+      }
 
       // 2. Accumulate Tycoon passive Silver & Valor
       const sRate =
@@ -3841,6 +4295,15 @@ export default function App() {
       setShowPetTradingModal(true);
       return;
     }
+
+    // 7. Check Bifrost Waystone Fast-Travel Portals
+    for (const ws of BIFROST_WAYSTONES) {
+      if (Math.hypot(ws.x - playerPos.x, ws.z - playerPos.z) < 6.8) {
+        sound.playFanfare();
+        setShowBifrostModal(true);
+        return;
+      }
+    }
   }, [advanceQuest]);
 
   // Keep stable refs for event handlers to prevent Three.js scene remounting
@@ -4248,6 +4711,9 @@ export default function App() {
 
     const remoteMgr = new RemotePlayerManager(world.scene);
     remoteMgrRef.current = remoteMgr;
+    if (seaSerpentRef.current) {
+      remoteMgr.updateSeaSerpent(seaSerpentRef.current);
+    }
 
     const meadowMgr = new YoungVikingMeadowManager(world.scene);
     meadowMgrRef.current = meadowMgr;
@@ -4413,6 +4879,11 @@ export default function App() {
         setShowBackpack((prev) => !prev);
       }
 
+      // Companion Pet Active Power [0]
+      if (code === 'Digit0') {
+        handleActivatePetPowerRef.current();
+      }
+
       // Hotbar keys 1-9
       if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9'].includes(code)) {
         const slot = parseInt(code.replace('Digit', ''), 10);
@@ -4485,21 +4956,7 @@ export default function App() {
 
       // Fire Drakkar Broadside Frost-Ballista Key [R]
       if (code === 'KeyR') {
-        if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN && playerRef.current) {
-          sound.playCriticalHit();
-          const shipX = worldRef.current?.shipGroup?.position.x ?? playerRef.current.position.x;
-          const shipZ = worldRef.current?.shipGroup?.position.z ?? playerRef.current.position.z;
-          wsRef.current.send(
-            JSON.stringify({
-              type: 'ship:fire_ballista',
-              side: 'starboard',
-              damage: 95,
-              fromX: shipX,
-              fromZ: shipZ,
-            })
-          );
-          addFloatingNumberRef.current('❄️⚓ FROST-BALLISTA BROADSIDE -95!', '#38bdf8', true);
-        }
+        handleFireBallistaRef.current('starboard');
       }
 
       // Rally 6-Ship Viking Invasion Armada Fleet Horn Key [H]
@@ -5229,6 +5686,16 @@ export default function App() {
         foundPrompt = `[E] Feast at Katfjord Banquet Table (SKÁL!)`;
       }
 
+      // 6. Bifrost Waystone Portals
+      if (!foundPrompt) {
+        for (const ws of BIFROST_WAYSTONES) {
+          if (Math.hypot(ws.x - player.position.x, ws.z - player.position.z) < 6.8) {
+            foundPrompt = `[E] Bifrost Waystone: Fast-Travel (${ws.name})`;
+            break;
+          }
+        }
+      }
+
       // Decay expired feast buffs
       setActiveFeastBuffs((prev) => {
         const now = Date.now();
@@ -5620,6 +6087,10 @@ export default function App() {
         onCloseAllWindows={closeAllWindows}
         onRestoreHud={restoreAllHudWindows}
         allWindowsClosed={allWindowsClosed}
+        onOpenVikingHub={() => setShowVikingHubModal(true)}
+        onOpenBifrost={() => setShowBifrostModal(true)}
+        onOpenDailyStreak={() => setShowDailyStreakModal(true)}
+        canClaimDailyStreak={canClaimDailyStreak}
       />
 
       {/* Young Viking Meadow Sanctuary Floating HUD Bar (Active when inside Meadow Realm or Auto-Wandering) */}
@@ -5691,6 +6162,9 @@ export default function App() {
         }}
         skillCooldowns={skillCooldowns}
         onTriggerSkill={handleTriggerSkill}
+        activePetId={activePetId}
+        petPowerCooldown={petPowerCooldown}
+        onActivatePetPower={handleActivatePetPower}
         onOpenTacticalWheel={() => setShowTacticalWheel(true)}
         onEnterNiflheimDungeon={() => {
           if (playerRef.current && worldRef.current) {
@@ -5948,29 +6422,8 @@ export default function App() {
           windStats={windStats}
           isStormy={weather === 'stormy'}
           seaSerpent={seaSerpent}
-          onFireBallista={(side) => {
-            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN && playerRef.current) {
-              sound.playCriticalHit();
-              const shipX = worldRef.current?.shipGroup?.position.x ?? playerRef.current.position.x;
-              const shipZ = worldRef.current?.shipGroup?.position.z ?? playerRef.current.position.z;
-              wsRef.current.send(
-                JSON.stringify({
-                  type: 'ship:fire_ballista',
-                  side,
-                  damage: 95,
-                  fromX: shipX,
-                  fromZ: shipZ,
-                })
-              );
-              addFloatingNumber('❄️⚓ FROST-BALLISTA BROADSIDE -95!', '#38bdf8', true);
-            }
-          }}
-          onRespawnSeaSerpent={() => {
-            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-              sound.playWarHorn();
-              wsRef.current.send(JSON.stringify({ type: 'seaserpent:respawn' }));
-            }
-          }}
+          onFireBallista={handleFireBallista}
+          onRespawnSeaSerpent={handleRespawnSeaSerpent}
           onDismount={() => {
             if (worldRef.current) worldRef.current.isShipMounted = false;
             setStats((prev) => ({ ...prev, isSailing: false }));
@@ -6428,6 +6881,11 @@ export default function App() {
             addFloatingNumber(`Equipped ${piece.name}`, '#38bdf8');
           }
         }}
+        activeExpedition={activePetExpedition}
+        onStartExpedition={handleStartPetExpedition}
+        onClaimExpedition={handleClaimPetExpedition}
+        onActivatePetPower={handleActivatePetPower}
+        petPowerCooldown={petPowerCooldown}
       />
 
       {/* Village Tycoon Base-Builder & Valhalla Sky Obby Modal */}
@@ -8009,6 +8467,126 @@ export default function App() {
         onClose={() => setShowCreatorModal(false)}
         activeCode={activeCreatorCode}
         onSelectCreatorCode={handleSelectCreatorCode}
+      />
+
+      {/* 36. All-in-One Viking Activity Hub */}
+      <VikingHubModal
+        isOpen={showVikingHubModal}
+        onClose={() => setShowVikingHubModal(false)}
+        onlinePlayerCount={remotePlayers.length + 1}
+        canClaimDailyStreak={canClaimDailyStreak}
+        canClaimVipTribute={
+          isVipChieftain &&
+          (Date.now() - lastVipTributeClaimTimestamp >= VIP_CHIEFTAIN_CONFIG.dailyTributeIntervalMs ||
+            lastVipTributeClaimTimestamp === 0)
+        }
+        battlePassLevel={battlePassLevel}
+        seaSerpentAlive={Boolean(seaSerpent?.isAlive)}
+        actions={{
+          onOpenWarCouncil: () => setShowLandingPage(true),
+          onOpenBifrost: () => setShowBifrostModal(true),
+          onOpenDailyStreak: () => setShowDailyStreakModal(true),
+          onHuntSeaSerpent: () => {
+            if (!seaSerpent?.isAlive) {
+              handleRespawnSeaSerpent();
+            }
+            if (playerRef.current && worldRef.current) {
+              worldRef.current.isShipMounted = false;
+              playerRef.current.isShipMounted = false;
+              setStats((prev) => ({ ...prev, isSailing: false }));
+              worldRef.current.triggerBifrostBeam(playerRef.current.position.clone());
+              playerRef.current.position.set(14, 3.6, 76);
+              playerRef.current.velocity.set(0, 0, 0);
+              worldRef.current.triggerBifrostBeam(new THREE.Vector3(14, 3.3, 76));
+              setShowShipHud(true);
+              sound.playWarHorn();
+              addFloatingNumber(
+                '🐍 HARBOR PIER: Board Drakkar [E] & Fire Frost-Ballistas [R] at Jörmungandr!',
+                '#38bdf8',
+                true
+              );
+            }
+          },
+          onOpenMultiplayer: () => setShowMultiplayerModal(true),
+          onOpenDrakkarTour: () => {
+            setShowDrakkarOnboarding(true);
+            handleDrakkarCameraStep(0);
+          },
+          onOpenDrakkarCrew: () => setShowDrakkarCrewHUD(true),
+          onOpenYoungViking: () => setShowYoungVikingModal(true),
+          onOpenArmory: () => setShowArmory(true),
+          onOpenRuneForge: () => setShowRuneForgeModal(true),
+          onOpenPets: () => setShowPetsModal(true),
+          onOpenPetFusion: () => setShowPetFusionModal(true),
+          onOpenPetTrading: () => setShowPetTradingModal(true),
+          onOpenShieldHeraldry: () => setShowShieldHeraldryModal(true),
+          onOpenBackpack: () => setShowBackpack(true),
+          onOpenCustomizer: () => setShowCustomizer(true),
+          onOpenTycoon: () => setShowTycoonModal(true),
+          onOpenBuilding: () => setShowBuildingHUD(true),
+          onOpenModularFortress: () => setShowModularFortressHUD(true),
+          onOpenConquest: () => setShowConquestHUD(true),
+          onEnterCrypt: () => {
+            if (playerRef.current && worldRef.current) {
+              worldRef.current.isShipMounted = false;
+              setStats((prev) => ({ ...prev, isSailing: false }));
+              playerRef.current.position.copy(DraugrCryptManager.CRYPT_INTERIOR_SPAWN);
+              playerRef.current.velocity.set(0, 0, 0);
+              addFloatingNumber('💀 Teleported to Ancient Draugr Crypt!', '#10b981', true);
+            }
+          },
+          onOpenRagnarokEclipse: () => setShowRagnarokEclipseHUD(true),
+          onOpenFishing: () => setShowFishingModal(true),
+          onOpenArchery: () => setShowArcheryHUD(true),
+          onOpenSkaldRhythm: () => setShowSkaldRhythmModal(true),
+          onOpenJukebox: () => setShowSkaldicJukebox(true),
+          onOpenClanHub: () => setShowClanModal(true),
+          onOpenFriendRally: () => setShowFriendRallyModal(true),
+          onOpenCloudLeaderboard: () => setShowGlobalCloudLeaderboard(true),
+          onOpenRoomLeaderboard: () => setShowLeaderboard(true),
+          onOpenQuests: () => setShowQuests(true),
+          onOpenBattlePass: () => setShowBattlePassModal(true),
+          onOpenVipChieftain: () => setShowVipModal(true),
+          onOpenGamepasses: () => setShowGamepasses(true),
+          onOpenSupportCreator: () => setShowCreatorModal(true),
+          onOpenPhotoMode: () => setShowPhotoMode(true),
+          onOpenScreenshots: () => setShowScreenshotsModal(true),
+          onOpenYouTubeStudio: () => setShowYouTubeStudio(true),
+          onOpenStudioPortal: () => setShowStudioPortal(true),
+          onToggleSunstone: () => setShowSunstoneHUD((prev) => !prev),
+          onOpenHowToPlay: () => setShowHowToPlayModal(true),
+        }}
+      />
+
+      {/* 37. Bifrost Waystone Fast-Travel Portals */}
+      <BifrostWaystoneModal
+        isOpen={showBifrostModal}
+        onClose={() => setShowBifrostModal(false)}
+        playerX={radarState.playerX}
+        playerZ={radarState.playerZ}
+        onWarpToWaystone={handleWarpToWaystone}
+        onEnterCrypt={() => {
+          setShowBifrostModal(false);
+          if (playerRef.current && worldRef.current) {
+            worldRef.current.isShipMounted = false;
+            playerRef.current.isShipMounted = false;
+            setStats((prev) => ({ ...prev, isSailing: false }));
+            worldRef.current.triggerBifrostBeam(playerRef.current.position.clone());
+            playerRef.current.position.copy(DraugrCryptManager.CRYPT_INTERIOR_SPAWN);
+            playerRef.current.velocity.set(0, 0, 0);
+            addFloatingNumber('💀 Warped to Ancient Draugr Crypt!', '#10b981', true);
+          }
+        }}
+      />
+
+      {/* 38. 7-Day Odin Daily Streak Tribute Calendar */}
+      <DailyStreakModal
+        isOpen={showDailyStreakModal}
+        onClose={() => setShowDailyStreakModal(false)}
+        streakDay={dailyStreakDay}
+        claimedDays={claimedDailyDays}
+        canClaimToday={canClaimDailyStreak}
+        onClaimToday={handleClaimDailyStreak}
       />
     </div>
   );

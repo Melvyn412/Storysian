@@ -839,6 +839,64 @@ export interface FriendRallySession {
   timestamp: number;
 }
 
+// 19. Bifrost Waystone Fast-Travel Portals
+export interface BifrostWaystone {
+  id: string;
+  name: string;
+  realmTitle: string;
+  description: string;
+  x: number;
+  y: number;
+  z: number;
+  crystalColor: string;
+  accentColor: string;
+}
+
+// 20. 7-Day Odin's Streak Calendar
+export interface DailyStreakReward {
+  day: number;
+  title: string;
+  rewardLabel: string;
+  silver: number;
+  valor: number;
+  wood?: number;
+  iron?: number;
+  freeSpins?: number;
+  bonusEgg?: boolean;
+}
+
+// 21. Active Companion Pet Powers & Fjord Expeditions
+export interface PetActivePowerInfo {
+  name: string;
+  description: string;
+  cooldownSec: number;
+  effectType: 'scout_silver' | 'frost_howl' | 'thunder_spark' | 'dragon_fire' | 'freyr_blessing';
+  damage: number;
+  healHp: number;
+  restoreStamina: number;
+  bonusSilver: number;
+}
+
+export interface PetExpeditionDefinition {
+  id: string;
+  title: string;
+  region: string;
+  durationSec: number;
+  rewardSilver: number;
+  rewardValor: number;
+  rewardWood: number;
+  rewardIron: number;
+  rewardPetXp: number;
+}
+
+export interface ActivePetExpedition {
+  expeditionId: string;
+  petId: PetId;
+  startedAt: number;
+  completesAt: number;
+}
+
+
 
 
 

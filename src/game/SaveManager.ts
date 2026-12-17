@@ -64,6 +64,16 @@ export interface VikingSaveData {
   hasGoldBattlePass?: boolean;
   activeCreatorCode?: string;
   hasClaimedDiscordReward?: boolean;
+  dailyStreakDay?: number;
+  lastDailyClaimDate?: string;
+  claimedDailyDays?: number[];
+  activePetExpedition?: {
+    expeditionId: string;
+    petId: string;
+    startedAt: number;
+    completesAt: number;
+  } | null;
+  jormungandrSlainCount?: number;
   settings?: {
     volume?: number;
     mouseSensitivity?: number;

@@ -834,6 +834,17 @@ export class RemotePlayerManager {
     crest.rotation.x = -0.35;
     headGroup.add(crest);
 
+    // Bioluminescent abyssal eyes & fangs
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    [-1.1, 1.1].forEach((ex) => {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.5), eyeMat);
+      eye.position.set(ex, 4.4, -2.1);
+      headGroup.add(eye);
+    });
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 3.2), scaleMat);
+    jaw.position.set(0, 3.0, -1.2);
+    headGroup.add(jaw);
+
     group.add(headGroup);
 
     const canvas = document.createElement('canvas');

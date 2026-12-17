@@ -1,7 +1,20 @@
-import React, { useState } from 'react';
-import { X, Sparkles, Coins, Trophy, Zap, PoundSterling, Shield, ArrowUpCircle } from 'lucide-react';
-import { VikingPet, VikingMount, PetId, MountId, PetEvolutionData, MountArmorPiece } from '../types';
-import { INITIAL_PET_EVOLUTIONS, MOUNT_ARMOR_CATALOG } from '../game/robloxFeaturesConfig';
+import React, { useState, useEffect } from 'react';
+import { X, Sparkles, Coins, Trophy, Zap, Shield, ArrowUpCircle, Compass, Clock, Gift, Swords } from 'lucide-react';
+import {
+  VikingPet,
+  VikingMount,
+  PetId,
+  MountId,
+  PetEvolutionData,
+  MountArmorPiece,
+  ActivePetExpedition,
+} from '../types';
+import {
+  INITIAL_PET_EVOLUTIONS,
+  MOUNT_ARMOR_CATALOG,
+  PET_ACTIVE_POWERS,
+  PET_EXPEDITIONS,
+} from '../game/robloxFeaturesConfig';
 
 interface PetsAndMountsModalProps {
   isOpen: boolean;
@@ -22,6 +35,11 @@ interface PetsAndMountsModalProps {
   mountArmor?: MountArmorPiece[];
   onToggleMountArmor?: (armorId: string) => void;
   onOpenPetTrading?: () => void;
+  activeExpedition?: ActivePetExpedition | null;
+  onStartExpedition?: (expeditionId: string, petId: PetId) => void;
+  onClaimExpedition?: () => void;
+  onActivatePetPower?: () => void;
+  petPowerCooldown?: number;
 }
 
 export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
@@ -43,11 +61,37 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
   mountArmor = MOUNT_ARMOR_CATALOG,
   onToggleMountArmor,
   onOpenPetTrading,
+  activeExpedition = null,
+  onStartExpedition,
+  onClaimExpedition,
+  onActivatePetPower,
+  petPowerCooldown = 0,
 }) => {
-  const [activeTab, setActiveTab] = useState<'pets' | 'evolution' | 'mounts' | 'mount_armor'>('pets');
+  const [activeTab, setActiveTab] = useState<
+    'pets' | 'evolution' | 'expeditions' | 'mounts' | 'mount_armor'
+  >('pets');
   const [hatchedMessage, setHatchedMessage] = useState<string | null>(null);
+  const [selectedExpeditionPetId, setSelectedExpeditionPetId] = useState<PetId>(
+    activePetId || 'pet_odin_raven'
+  );
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!isOpen || !activeExpedition) return;
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [isOpen, activeExpedition]);
 
   if (!isOpen) return null;
+
+  const unlockedPets = pets.filter((p) => p.unlocked);
+  const effectiveExpeditionPetId = unlockedPets.some((p) => p.id === selectedExpeditionPetId)
+    ? selectedExpeditionPetId
+    : unlockedPets[0]?.id || 'pet_odin_raven';
+
+  const activePet = pets.find((p) => p.id === activePetId) || null;
+  const activePetPower = activePetId ? PET_ACTIVE_POWERS[activePetId] : null;
 
   const handleHatch = (paidWithGBP = false) => {
     const hatchedId = onHatchPetEgg(paidWithGBP);
@@ -70,10 +114,10 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-neutral-900/90 border-b border-neutral-800">
           <div>
             <h2 className="text-lg sm:text-xl font-semibold text-amber-400 font-['Cinzel',serif]">
-              Norse Beasts: Companions, Pet Evolution &amp; Armored Mounts
+              Norse Beasts: Companions, Expeditions &amp; Armored Mounts
             </h2>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Feed and evolve 3D pets · Equip Spiked War Barding on Battle Bears &amp; Sleipnir [Key G]
+              Unleash Companion Powers [0] · Dispatch Fjord Expeditions · Ride Battle Mounts [G]
             </p>
           </div>
 
@@ -108,7 +152,18 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
                 : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
             }`}
           >
-            3D Companion Pets ({pets.length})
+            3D Companions ({pets.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('expeditions')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
+              activeTab === 'expeditions'
+                ? 'bg-amber-500 text-neutral-950 shadow'
+                : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            Fjord Expeditions
           </button>
           <button
             onClick={() => setActiveTab('evolution')}
@@ -119,7 +174,7 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
             }`}
           >
             <ArrowUpCircle className="w-3.5 h-3.5" />
-            Pet Evolution &amp; Feasts
+            Evolution &amp; Feasts
           </button>
           <button
             onClick={() => setActiveTab('mounts')}
@@ -129,7 +184,7 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
                 : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
             }`}
           >
-            Rideable Mounts ({mounts.length})
+            Mounts ({mounts.length})
           </button>
           <button
             onClick={() => setActiveTab('mount_armor')}
@@ -140,7 +195,7 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
             }`}
           >
             <Shield className="w-3.5 h-3.5" />
-            Mount Armored Barding
+            Mount Barding
           </button>
 
           {onOpenPetTrading && (
@@ -152,8 +207,7 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
               className="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0 bg-amber-500/20 text-amber-300 border border-amber-500/50 hover:bg-amber-500 hover:text-neutral-950 ml-auto shadow-sm"
               title="Open Katfjord Pet Trading Hall & Barter Post"
             >
-              <span>🤝</span>
-              Trade Pets with Players
+              <span>Trade Pets</span>
             </button>
           )}
         </div>
@@ -161,6 +215,34 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
           {activeTab === 'pets' && (
             <>
+              {/* Active Companion Power Banner */}
+              {activePet && activePetPower && (
+                <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-500/40 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+                      <Swords className="w-4 h-4 text-amber-400" />
+                      <span>Equipped Companion Power [Key 0]: {activePetPower.name}</span>
+                    </div>
+                    <p className="text-xs text-neutral-300 mt-1">{activePetPower.description}</p>
+                  </div>
+                  {onActivatePetPower && (
+                    <button
+                      onClick={onActivatePetPower}
+                      disabled={petPowerCooldown > 0}
+                      className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
+                        petPowerCooldown > 0
+                          ? 'bg-neutral-800 text-neutral-400 cursor-not-allowed tabular-nums'
+                          : 'bg-amber-500 hover:bg-amber-400 text-neutral-950 cursor-pointer'
+                      }`}
+                    >
+                      {petPowerCooldown > 0
+                        ? `Recharging (${Math.ceil(petPowerCooldown)}s)`
+                        : 'Cast Power [0]'}
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Runestone Egg Hatcher */}
               <div className="p-4 rounded-xl bg-neutral-900/80 border border-sky-500/40 flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -195,9 +277,9 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
 
               {hatchedMessage && (
                 <div className="p-3 bg-emerald-950/80 border border-emerald-500 rounded-lg text-emerald-300 text-xs font-bold flex items-center justify-between">
-                  <span>✨ {hatchedMessage}</span>
-                  <button onClick={() => setHatchedMessage(null)} className="text-neutral-400 hover:text-white">
-                    ✕
+                  <span>{hatchedMessage}</span>
+                  <button onClick={() => setHatchedMessage(null)} className="text-neutral-400 hover:text-white cursor-pointer">
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
               )}
@@ -207,6 +289,7 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
                 {pets.map((p) => {
                   const isActive = activePetId === p.id;
                   const evo = petEvolutions[p.id];
+                  const power = PET_ACTIVE_POWERS[p.id];
 
                   return (
                     <div
@@ -224,24 +307,34 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
                         </div>
                         <p className="text-xs text-neutral-400 mt-1">{p.species}</p>
                         <p className="text-xs text-emerald-300 mt-2">{p.buffDescription}</p>
+                        {power && (
+                          <p className="text-[11px] text-amber-300/90 mt-1.5">
+                            Power [0]: <span className="font-semibold text-amber-200">{power.name}</span> · {power.cooldownSec}s CD
+                          </p>
+                        )}
                         {evo && (
-                          <div className="mt-2 text-[10px] text-amber-300 font-mono">
-                            Stage {evo.stage}: {evo.stage === 2 ? '⭐ EVOLVED FORM' : `XP: ${evo.currentXp}/${evo.maxXp}`}
+                          <div className="mt-2 text-[10px] text-sky-300 font-mono">
+                            Stage {evo.stage}: {evo.stage === 2 ? 'EVOLVED FORM' : `XP: ${evo.currentXp}/${evo.maxXp}`}
                           </div>
                         )}
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-neutral-800 flex items-center justify-between">
-                        <span className="text-xs text-neutral-400">Owned: {p.count}</span>
+                        <span className="text-xs text-neutral-400">
+                          {p.unlocked ? `Owned: ${Math.max(1, p.count)}` : 'Locked (Hatch Egg)'}
+                        </span>
                         <button
-                          onClick={() => onSelectPet(isActive ? null : p.id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                            isActive
-                              ? 'bg-sky-500 text-neutral-950'
-                              : 'bg-neutral-800 hover:bg-neutral-700 text-white'
+                          onClick={() => p.unlocked && onSelectPet(isActive ? null : p.id)}
+                          disabled={!p.unlocked}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                            !p.unlocked
+                              ? 'bg-neutral-800/60 text-neutral-500 cursor-not-allowed'
+                              : isActive
+                              ? 'bg-sky-500 text-neutral-950 cursor-pointer'
+                              : 'bg-neutral-800 hover:bg-neutral-700 text-white cursor-pointer'
                           }`}
                         >
-                          {isActive ? 'Active Companion' : 'Equip Pet'}
+                          {!p.unlocked ? 'Locked' : isActive ? 'Active Companion' : 'Equip Pet'}
                         </button>
                       </div>
                     </div>
@@ -249,6 +342,139 @@ export const PetsAndMountsModal: React.FC<PetsAndMountsModalProps> = ({
                 })}
               </div>
             </>
+          )}
+
+          {activeTab === 'expeditions' && (
+            <div className="space-y-5">
+              <div className="p-4 rounded-xl bg-amber-950/35 border border-amber-500/40">
+                <h3 className="text-sm font-bold text-amber-300">
+                  Companion Fjord Expeditions
+                </h3>
+                <p className="text-xs text-neutral-300 mt-0.5">
+                  Send an unlocked Norse companion across Katfjord to gather Timber, Iron, Silver, Valor, and Pet Evolution XP while you raid.
+                </p>
+              </div>
+
+              {activeExpedition ? (() => {
+                const expDef = PET_EXPEDITIONS.find((e) => e.id === activeExpedition.expeditionId);
+                const assignedPet = pets.find((p) => p.id === activeExpedition.petId);
+                const remMs = Math.max(0, activeExpedition.completesAt - nowMs);
+                const remSec = Math.ceil(remMs / 1000);
+                const totalMs = Math.max(1000, activeExpedition.completesAt - activeExpedition.startedAt);
+                const pct = Math.min(100, Math.round(((totalMs - remMs) / totalMs) * 100));
+                const isComplete = remMs <= 0;
+
+                return (
+                  <div className="p-5 rounded-xl bg-neutral-900 border border-amber-500/60 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[11px] uppercase font-bold tracking-wider text-amber-400">
+                          Active Expedition · {expDef?.region || 'Katfjord'}
+                        </span>
+                        <h4 className="text-base font-bold text-white mt-0.5">
+                          {expDef?.title || 'Fjord Expedition'}
+                        </h4>
+                        <p className="text-xs text-neutral-400 mt-0.5">
+                          Dispatched Companion: <span className="text-sky-300 font-semibold">{assignedPet?.name || activeExpedition.petId}</span>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
+                        <Clock className="w-4 h-4 text-amber-400" />
+                        <span className={isComplete ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+                          {isComplete ? 'Complete — Ready to Claim' : `${remSec}s remaining`}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-2.5 bg-neutral-950 rounded-full overflow-hidden border border-neutral-800">
+                      <div
+                        className={`h-full transition-all duration-300 ${isComplete ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+
+                    {expDef && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <span className="text-xs text-emerald-300 font-mono tabular-nums">
+                          Spoils: +{expDef.rewardSilver} Silver · +{expDef.rewardValor} Valor · +{expDef.rewardWood} Timber · +{expDef.rewardIron} Iron · +{expDef.rewardPetXp} Pet XP
+                        </span>
+                        {onClaimExpedition && (
+                          <button
+                            onClick={onClaimExpedition}
+                            disabled={!isComplete}
+                            className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${
+                              isComplete
+                                ? 'bg-emerald-500 hover:bg-emerald-400 text-neutral-950 cursor-pointer'
+                                : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
+                            }`}
+                          >
+                            <Gift className="w-3.5 h-3.5" />
+                            <span>{isComplete ? 'Claim Expedition Loot' : 'In Progress...'}</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })() : (
+                <>
+                  {/* Select Unlocked Pet */}
+                  <div className="p-4 rounded-xl bg-neutral-900/80 border border-neutral-800">
+                    <div className="text-xs font-bold text-neutral-300 mb-2">
+                      1. Choose Companion to Dispatch ({unlockedPets.length} Unlocked):
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {unlockedPets.map((up) => (
+                        <button
+                          key={up.id}
+                          onClick={() => setSelectedExpeditionPetId(up.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                            effectiveExpeditionPetId === up.id
+                              ? 'bg-sky-500/20 border-sky-400 text-sky-200'
+                              : 'bg-neutral-950 border-neutral-800 text-neutral-400 hover:text-white'
+                          }`}
+                        >
+                          {up.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Expedition Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {PET_EXPEDITIONS.map((exp) => (
+                      <div
+                        key={exp.id}
+                        className="p-4 rounded-xl bg-neutral-900/80 border border-neutral-800 flex flex-col justify-between gap-3"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between text-[11px] font-mono text-amber-400">
+                            <span>{exp.region}</span>
+                            <span className="tabular-nums">{exp.durationSec}s</span>
+                          </div>
+                          <h4 className="text-sm font-bold text-white mt-1">{exp.title}</h4>
+                          <div className="mt-3 space-y-1 text-xs text-neutral-300 font-mono tabular-nums">
+                            <div>+{exp.rewardSilver} Silver · +{exp.rewardValor} Valor</div>
+                            <div>+{exp.rewardWood} Timber · +{exp.rewardIron} Iron</div>
+                            <div className="text-emerald-300">+{exp.rewardPetXp} Companion XP</div>
+                          </div>
+                        </div>
+
+                        {onStartExpedition && (
+                          <button
+                            onClick={() => onStartExpedition(exp.id, effectiveExpeditionPetId)}
+                            className="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs transition cursor-pointer"
+                          >
+                            Dispatch Companion
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           )}
 
           {activeTab === 'evolution' && (

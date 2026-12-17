@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BattleId, TycoonBuilding, DrakkarCustomization, WindSailingStats } from '../types';
 import { sound } from '../audio/soundEngine';
-import { INITIAL_TYCOON_BUILDINGS } from './robloxFeaturesConfig';
+import { INITIAL_TYCOON_BUILDINGS, BIFROST_WAYSTONES } from './robloxFeaturesConfig';
 import { getNavalItemById, DEFAULT_DRAKKAR_CUSTOMIZATION } from './navalArmoryConfig';
 import { VikingFleetManager, FleetFormationType } from './VikingFleetManager';
 
@@ -128,6 +128,15 @@ export class VikingWorld {
     opacity: number;
   }[] = [];
 
+  // Bifrost Waystone Portals & Teleport Beam FX
+  public bifrostWaystoneCrystals: THREE.Mesh[] = [];
+  public bifrostWaystoneRings: THREE.Mesh[] = [];
+  public activeBifrostBeams: {
+    group: THREE.Group;
+    life: number;
+    maxLife: number;
+  }[] = [];
+
   // Roblox Sky Obby Platforms, Tycoon Structures & Territory Flag
   public obbyPlatforms: ObbyPlatformBox[] = [];
   public tycoonGroup: THREE.Group = new THREE.Group();
@@ -245,6 +254,7 @@ export class VikingWorld {
     this.buildSkyObbyCourse();
     this.buildTycoonPlot();
     this.buildPetTradingPost();
+    this.buildBifrostWaystones();
     this.buildSnowParticles();
     this.buildMistParticles();
     this.buildRainParticles();
@@ -2767,6 +2777,139 @@ export class VikingWorld {
   }
 
   /**
+   * 6 Composite 3D Bifrost Waystone Rune Portals across the Viking Realm
+   */
+  private buildBifrostWaystones() {
+    const stoneMat = new THREE.MeshStandardMaterial({
+      color: 0x475569,
+      roughness: 0.85,
+      metalness: 0.15,
+    });
+    const trimStoneMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.65,
+      metalness: 0.35,
+    });
+
+    BIFROST_WAYSTONES.forEach((ws, idx) => {
+      const group = new THREE.Group();
+      group.position.set(ws.x, ws.y, ws.z);
+
+      // 1. Stepped octagonal stone plinth
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.2, 0.5, 8), stoneMat);
+      plinth.position.y = 0.25;
+      plinth.receiveShadow = true;
+      group.add(plinth);
+
+      // 2. Flanking carved rune pillars
+      [-1.55, 1.55].forEach((px) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 4.4, 0.75), stoneMat);
+        pillar.position.set(px, 2.4, 0);
+        pillar.castShadow = true;
+        group.add(pillar);
+
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.35, 0.95), trimStoneMat);
+        cap.position.set(px, 4.7, 0);
+        group.add(cap);
+      });
+
+      // 3. Carved arch lintel & Norse crest
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.65, 0.9), trimStoneMat);
+      lintel.position.set(0, 5.05, 0);
+      lintel.castShadow = true;
+      group.add(lintel);
+
+      // 4. Floating Bifrost prism crystal
+      const crystalHex = new THREE.Color(ws.crystalColor).getHex();
+      const crystalMat = new THREE.MeshStandardMaterial({
+        color: crystalHex,
+        emissive: crystalHex,
+        emissiveIntensity: 0.9,
+        roughness: 0.15,
+        metalness: 0.55,
+      });
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.7, 0), crystalMat);
+      crystal.position.set(0, 2.6, 0);
+      crystal.rotation.y = idx * 0.6;
+      group.add(crystal);
+      this.bifrostWaystoneCrystals.push(crystal);
+
+      // 5. Glowing ground Bifrost portal ring
+      const accentHex = new THREE.Color(ws.accentColor).getHex();
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: accentHex,
+        transparent: true,
+        opacity: 0.8,
+        side: THREE.DoubleSide,
+      });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.2, 24), ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.54;
+      group.add(ring);
+      this.bifrostWaystoneRings.push(ring);
+
+      // 6. Subtle skyward Bifrost beacon column
+      const beaconMat = new THREE.MeshBasicMaterial({
+        color: crystalHex,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, 28, 12, 1, true), beaconMat);
+      beacon.position.y = 14.5;
+      group.add(beacon);
+
+      this.scene.add(group);
+
+      this.interactiveObjects.push({
+        id: `bifrost_${ws.id}`,
+        type: 'runestone',
+        mesh: group,
+        position: new THREE.Vector3(ws.x, ws.y, ws.z),
+        health: 100,
+        maxHealth: 100,
+        name: `Bifrost Waystone: ${ws.name}`,
+        interactionPrompt: `Press E to Open Bifrost Fast-Travel [${ws.realmTitle}]`,
+      });
+    });
+  }
+
+  /**
+   * Summon an animated rainbow Bifrost Sky Beam at teleport departure or arrival
+   */
+  public triggerBifrostBeam(center: THREE.Vector3) {
+    const beamGroup = new THREE.Group();
+    beamGroup.position.set(center.x, Math.max(0, center.y - 0.5), center.z);
+
+    const prismColors = [0x38bdf8, 0xa855f7, 0xfbbf24, 0x34d399];
+    prismColors.forEach((col, i) => {
+      const radius = 0.7 + i * 0.45;
+      const mat = new THREE.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0.75 - i * 0.12,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius * 1.15, 42, 16, 1, true),
+        mat
+      );
+      pillar.position.y = 21;
+      beamGroup.add(pillar);
+    });
+
+    this.scene.add(beamGroup);
+    this.activeBifrostBeams.push({
+      group: beamGroup,
+      life: 1.35,
+      maxLife: 1.35,
+    });
+    this.triggerBossShockwave(center);
+  }
+
+  /**
    * Build atmospheric snow particle system for Fimbulwinter snowy weather
    */
   private buildSnowParticles() {
@@ -3910,6 +4053,37 @@ export class VikingWorld {
         this.isShipMounted,
         this.weather
       );
+    }
+
+    // 9. BIFROST WAYSTONE CRYSTALS & TELEPORT BEAMS
+    for (let i = 0; i < this.bifrostWaystoneCrystals.length; i++) {
+      const crystal = this.bifrostWaystoneCrystals[i];
+      crystal.rotation.y += delta * 1.4;
+      crystal.position.y = 2.6 + Math.sin(elapsed * 2.4 + i) * 0.28;
+    }
+    for (let i = 0; i < this.bifrostWaystoneRings.length; i++) {
+      this.bifrostWaystoneRings[i].rotation.z += delta * 0.8;
+    }
+    for (let bIdx = this.activeBifrostBeams.length - 1; bIdx >= 0; bIdx--) {
+      const beam = this.activeBifrostBeams[bIdx];
+      beam.life -= delta;
+      const pct = Math.max(0, beam.life / beam.maxLife);
+      const shrink = 0.65 + pct * 0.55;
+      beam.group.scale.set(shrink, 1, shrink);
+      beam.group.rotation.y += delta * 2.5;
+      beam.group.children.forEach((child) => {
+        const m = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+        if (m) m.opacity = pct * 0.7;
+      });
+      if (beam.life <= 0) {
+        this.scene.remove(beam.group);
+        beam.group.children.forEach((child) => {
+          const mesh = child as THREE.Mesh;
+          mesh.geometry.dispose();
+          (mesh.material as THREE.Material).dispose();
+        });
+        this.activeBifrostBeams.splice(bIdx, 1);
+      }
     }
   }
 
